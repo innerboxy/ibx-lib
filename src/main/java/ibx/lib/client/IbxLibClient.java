@@ -19,11 +19,13 @@ import ibx.lib.client.target.TargetModeSync;
 import ibx.lib.client.tooltip.GearSetTooltips;
 import ibx.lib.client.tooltip.ItemTooltips;
 import ibx.lib.compat.CuriosCompat;
+import ibx.lib.compat.DummmmmmyCompat;
 import ibx.lib.compat.InventoryHudCompat;
 import ibx.lib.compat.JadeCompat;
 import ibx.lib.compat.PlayerAnimCompat;
 import ibx.lib.compat.curios.client.CuriosTooltipColors;
 import ibx.lib.compat.curios.client.ElytraCurioRendering;
+import ibx.lib.compat.dummmmmmy.client.DummyEquipmentScreen;
 import ibx.lib.compat.inventoryhud.ArmorHudArea;
 import ibx.lib.compat.jade.JadeBossHiding;
 import ibx.lib.config.ClientConfig;
@@ -112,6 +114,10 @@ public final class IbxLibClient {
         // Jade（装了才有）：首次进世界关掉它的「显示Boss」；提示框里的魔抗由 Jade 插件 IbxJadePlugin 自己注册
         if (JadeCompat.isLoaded()) {
             JadeBossHiding.register();
+        }
+        // 试验假人（装了才有）：空手右键假人打开的装备界面
+        if (DummmmmmyCompat.isLoaded()) {
+            DummyEquipmentScreen.register(modEventBus);
         }
         // InventoryHUD+（装了才有）：当前法术框让开它贴着快捷栏画的盔甲栏 HUD（箭数那一格正好压在法术框上）
         if (InventoryHudCompat.isLoaded()) {

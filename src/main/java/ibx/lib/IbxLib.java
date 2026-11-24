@@ -7,7 +7,9 @@ import ibx.lib.command.ManaCommand;
 import ibx.lib.command.SpellCommand;
 import ibx.lib.command.SummonCommand;
 import ibx.lib.compat.CuriosCompat;
+import ibx.lib.compat.DummmmmmyCompat;
 import ibx.lib.compat.curios.CurioTriggerHandler;
+import ibx.lib.compat.dummmmmmy.DummyEquipment;
 import ibx.lib.config.Config;
 import ibx.lib.config.StartupConfig;
 import ibx.lib.event.DamageHandler;
@@ -75,6 +77,10 @@ public class IbxLib {
         // 饰品的触发钩子（CurioTriggers）：Curios 是可选依赖，装了才注册
         if (CuriosCompat.isLoaded()) {
             CurioTriggerHandler.register();
+        }
+        // 试验假人（装了才有）：拿装备右键不再直接穿上，空手右键打开装备界面
+        if (DummmmmmyCompat.isLoaded()) {
+            DummyEquipment.register(modEventBus);
         }
         // 套装：件数统计、效果挂摘和触发钩子。排在饰品钩子后面注册：同一时机先调饰品的、再调套装的
         GearSetHandler.register();

@@ -19,6 +19,8 @@ import net.neoforged.fml.ModList;
  * <p>法术伤害数字的颜色见 {@link #SPELL_DAMAGE_COLOR}，由 mixin {@code mixin.dummmmmmy.ClientConfigsMixin} 接入；
  * 同一个 mixin 顺带修了假人 3.0.1 默认配色没有不透明度、暴击等彩色数字全透明的 bug。
  * 那个 mixin 配置只在装了假人时加载（mods.toml 里的 {@code requiredMods}）。</p>
+ *
+ * <p>假人换装改走界面（{@code compat.dummmmmmy.DummyEquipment}）：拿着装备右键不再直接穿上，空手右键打开装备界面。</p>
  */
 public final class DummmmmmyCompat {
     public static final String MODID = "dummmmmmy";
