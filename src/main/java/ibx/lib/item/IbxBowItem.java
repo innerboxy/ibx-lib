@@ -46,18 +46,18 @@ import java.util.function.Predicate;
  * 需要改箭速、门槛、弹药的变种，继承后重写对应的 protected 方法即可；
  * 要在发射时结算额外代价、改这一发的伤害或给箭挂数据，重写 {@link #prepareShot}。
  *
- * <p>注册：26.1 起 {@link Item.Properties} 必须先带上物品 id 才能构造物品，请用
+ * <p>注册：{@link Item.Properties} 必须先带上物品 id 才能构造物品，请用
  * {@code DeferredRegister.Items#registerItem} 注册，在工厂里使用传进来的 Properties，
  * 耐久、稀有度、防火等也设在它上面（原版弓耐久 384，不设则不会损坏），例如
  * {@code ITEMS.registerItem("my_bow", p -> new IbxBowItem(p.durability(384), 8.0F, 1.0F))}。
  * 拉弓动画的模型写法见 {@link ibx.lib.client.RangedWeaponModelProperties}。</p>
  */
 public class IbxBowItem extends BowItem implements IbxRangedWeaponItem {
-    /** 本类型的基准满蓄秒数（原版弓 20 tick）。 */
+    /** 本类型的基准满蓄秒数（同原版弓）。 */
     public static final float BASELINE_DRAW_TIME = 1.0F;
-    /** 本类型的基准箭速，即满蓄时的初速度（原版弓 3.0）。 */
+    /** 本类型的基准箭速，即满蓄时的初速度（同原版弓）。 */
     public static final float BASELINE_ARROW_VELOCITY = 3.0F;
-    /** 发射门槛：蓄力百分比低于此值不发射、不消耗（同原版的 0.1）。 */
+    /** 发射门槛：蓄力百分比低于此值不发射、不消耗（同原版）。 */
     public static final float MIN_CHARGE = 0.1F;
 
     private final IbxRangedWeaponStats stats;

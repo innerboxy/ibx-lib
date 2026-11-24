@@ -90,7 +90,7 @@ public final class SpellCasting {
         if (spell.castType() != CastType.CAST && spell.castType() != CastType.CHARGE) {
             return 0;
         }
-        // spell_cast_speed 下限 0.01，不会除以零。
+        // spell_cast_speed 有正的下限，不会除以零。
         double ticks = spell.castTime(caster) * 20.0D / AttributeUtil.read(caster, AttributeRegistry.SPELL_CAST_SPEED);
         return Math.max(1, (int) Math.round(ticks));
     }

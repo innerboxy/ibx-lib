@@ -42,7 +42,7 @@ import java.util.Optional;
  *
  * <ul>
  *   <li>开关按钮是人物框左下角的卷轴（和左上角的 Curios 按钮上下对称），开着没开记在客户端配置里，下次打开背包还是那样。</li>
- *   <li>面板 120×166，贴着背包左边、空 6 像素，和背包一样高；左下角的齿轮打开 {@link AttributeSettingsScreen}。</li>
+ *   <li>面板贴着背包左边、留一点空隙，和背包一样高；左下角的齿轮打开 {@link AttributeSettingsScreen}。</li>
  *   <li>和原版配方书占同一块地方：配方书开着时面板不画；点卷轴打开面板时先把配方书收起来。屏幕太窄放不下时也不画。</li>
  *   <li>手上拿着物品时点在面板上，原版会把松开那一下当成点到界面外、把物品扔出去，所以按在面板 / 卷轴上的那一次，
  *       松开时不交给背包界面；背包界面也不把滚轮转给子控件，滚轮在这里单独接。</li>
@@ -59,7 +59,7 @@ public final class AttributePanel extends AbstractWidget {
     private static final int VISIBLE = (LIST_H - 4) / ROW_H;
     private static final int BAR_X = LIST_X + LIST_W - 6, BAR_H = LIST_H - 4;
     private static final int GEAR_X = 7, GEAR_Y = H - 20, GEAR_SIZE = 13;
-    /** 卷轴按钮的位置（人物框左下角，离框边 2 像素）：生存背包的人物框 (26, 8)~(75, 78)，创造模式背包的 (73, 6)~(105, 49)。 */
+    /** 卷轴按钮的位置（人物框左下角）：生存背包的人物框 (26, 8)~(75, 78)，创造模式背包的 (73, 6)~(105, 49)。 */
     private static final int BUTTON_X = 28, BUTTON_Y = 66, CREATIVE_BUTTON_X = 75, CREATIVE_BUTTON_Y = 37, BUTTON_SIZE = 10;
 
     private static final Identifier SETTINGS = lib("attribute_panel/settings");

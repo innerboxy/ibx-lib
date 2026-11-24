@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** 文字里嵌的小图标（属性、效果、法术、物品）按整数倍缩小、后面空 1 像素，不一律压成 8×8，见 {@link InlineIcons}。 */
+/** 文字里嵌的小图标（属性、效果、法术、物品）按整数倍缩小、后面留空隙，不一律压成原版的 8×8，见 {@link InlineIcons}。 */
 @Mixin(AtlasGlyphProvider.class)
 public abstract class AtlasGlyphProviderMixin {
     @Inject(method = "createSprite", at = @At("RETURN"), cancellable = true)

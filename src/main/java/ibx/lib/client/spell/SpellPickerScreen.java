@@ -38,7 +38,7 @@ import java.util.function.Supplier;
  * 右边按打开时传的 {@link SpellPickerSource} 列可选的法术（游戏里注册的全部，或物品自带的加玩家身上其他装备的；都不含解散召唤物），
  * 再加上打开界面时物品上已经有的法术——这一次里移出了还能点回来，关了界面就不算了。
  * <ul>
- *   <li>两边各有搜索框（按显示名或 id 匹配，不分大小写）、5 × 4 一页、翻页箭头和页码，鼠标滚轮也能翻页。</li>
+ *   <li>两边各有搜索框（按显示名或 id 匹配，不分大小写）、分页的格子、翻页箭头和页码，鼠标滚轮也能翻页。</li>
  *   <li>左键点左边的法术把它移出；左键点右边的法术把它选上（加到已选末尾），右边已经选了的格子带绿框，再点一下就移出。
  *       左边搜索框右边的「清空」一下移出全部已选（没选时按不了）。</li>
  *   <li>关界面时（有改动才）把整张已选列表发给服务端（{@link PickSpellsPayload}）写回主手那件物品。主手换了物品或换了快捷栏格子
@@ -206,7 +206,7 @@ public class SpellPickerScreen extends Screen {
         return spell.unwrapKey().map(k -> k.identifier().toString().contains(query)).orElse(false);
     }
 
-    /** 一本「配方书」：搜索框 + 5 × 4 格 + 翻页。removes = 左边那本（点了移出），否则点了选上 / 再点移出。 */
+    /** 一本「配方书」：搜索框 + 格子 + 翻页。removes = 左边那本（点了移出），否则点了选上 / 再点移出。 */
     private final class Panel {
         final boolean removes;
         private final Supplier<List<Holder<Spell>>> spells;

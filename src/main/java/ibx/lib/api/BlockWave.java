@@ -9,12 +9,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 地面起伏：从一点往外推一道扇形（左右各 180 度就是整圈）的浪，浪经过的地表方块往上弹一下再落回去，像地底下有东西顶过去。
- * 只是画面：真方块一块不动、碰撞不变（不破坏地形），也不生成实体和粒子；伤害由调用的一方自己算，节奏和这里对齐就行
- * （浪离起点 {@code startRadius + speed × 过了几 tick}，每一列弹到最高的那一刻正好是浪推到它的时候）。
+ * 地面起伏：从一点往外推一道扇形的浪（左右各 180 度就是整圈），浪经过的地表方块往上弹一下再落回去。
+ * 只是画面：真方块不动、碰撞不变；伤害由调用方自己算，节奏对齐浪离起点的距离 {@code startRadius + speed × 过了几 tick}。
  *
- * <p>服务端只发一个包（{@link BlockWavePayload}）给附近的玩家，客户端照同样的节奏自己算、自己画
- * （{@code client.ground.BlockWaveRendering}）</p>
+ * <p>服务端只发一个包（{@link BlockWavePayload}）给附近的玩家，客户端照同样的节奏自己算、自己画。</p>
  */
 public final class BlockWave {
     private BlockWave() {}

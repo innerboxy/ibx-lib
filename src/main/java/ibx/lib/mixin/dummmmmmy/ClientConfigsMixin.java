@@ -16,11 +16,10 @@ import org.spongepowered.asm.mixin.injection.At;
  * 这里做两件事：</p>
  * <ol>
  *   <li><b>法术专属色</b>：没匹配上、且在 {@code #ibx_lib:is_spell} 里时，改用 {@link DummmmmmyCompat#SPELL_DAMAGE_COLOR}。
- *       玩家在配置里写了的仍以配置为准。伤害类型的标签会同步到客户端，所以客户端判标签可行。</li>
+ *       玩家在配置里写了的仍以配置为准。伤害类型的标签会同步到客户端，客户端能判。</li>
  *   <li><b>修假人自己的透明 bug</b>：假人 26.1 版（3.0.1）的数字粒子用颜色的最高字节当不透明度，但它的默认配色都是
- *       {@code 0x00RRGGBB}（配置里写成 {@code "#00FF0000"}），Moonlight 按 ARGB 原样解析，于是暴击、火焰、爆炸……
- *       所有配了颜色的数字都画成全透明——包括近战和远程的暴击。这里把最高字节为 0 的颜色补成不透明。
- *       故意写了半透明（1~254）的颜色不动。</li>
+ *       {@code 0x00RRGGBB}，于是所有配了颜色的数字都画成全透明。这里把最高字节为 0 的颜色补成不透明，
+ *       故意写了半透明的颜色不动。</li>
  * </ol>
  *
  * <p>本 mixin 在单独的配置 {@code ibx_lib.dummmmmmy.mixins.json} 里，只在装了假人时加载。</p>

@@ -39,7 +39,7 @@ public final class WoodUi {
         g.fill(x + w - 2, y + 2, x + w - 1, y + h - 1, UiPalette.PANEL_DARK);
     }
 
-    /** 9×9 勾选框：四边一样的 1 像素亮边、里面 7×7 深底；选中时正中一个 5×5 去掉四角的琥珀色点（四周各空 1 格）。 */
+    /** 9×9 勾选框：一圈亮边、里面深底；选中时正中一个去掉四角的点。 */
     static void checkbox(GuiGraphicsExtractor g, int x, int y, boolean on) {
         g.fill(x, y, x + 9, y + 9, UiPalette.EDGE);
         g.fill(x + 1, y + 1, x + 8, y + 8, UiPalette.PANEL_DARK);
@@ -49,7 +49,7 @@ public final class WoodUi {
         }
     }
 
-    /** 竖滚动条：4 宽的深槽 + 木色滑块；{@code first} 是第一行的序号，{@code visible} 一屏几行，{@code total} 共几行。 */
+    /** 竖滚动条：深槽 + 木色滑块；{@code first} 是第一行的序号，{@code visible} 一屏几行，{@code total} 共几行。 */
     static void scrollbar(GuiGraphicsExtractor g, int x, int y, int h, int first, int visible, int total) {
         g.fill(x, y, x + 4, y + h, UiPalette.PANEL_DARK);
         if (total <= visible) {

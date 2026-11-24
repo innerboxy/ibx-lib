@@ -11,9 +11,9 @@ import java.util.Map;
  * 法术轮盘的形状：{@code n} 个扇形拼成一个圆，每个扇形一格，尖朝中心，第 0 格在正上方、顺时针排；
  * 扇形之间留 {@link #GAP} 像素的透明缝。按 GUI 像素光栅化（画出来是像素画，和原版界面一个精度），结果按（格数, 半径）缓存。
  *
- * <p>每个扇形自成一格，分层照原版快捷栏（hud/hotbar.png）的画法、颜色用模组配色（{@link UiPalette} 的 {@code WHEEL_*}，胡桃木）：
+ * <p>每个扇形自成一格，分层照原版快捷栏（hud/hotbar.png）的画法、颜色用模组配色（{@link UiPalette} 的 {@code WHEEL_*}）：
  * 最外一圈描边，描边内一圈框（朝上 / 左亮、朝下 / 右暗），再一圈内沿（明暗和框反过来），格子底半透明。
- * 指向的那一格把框、内沿和再往里一圈换成选中框的三圈（琥珀：浅、中、深），描边不变。</p>
+ * 指向的那一格把框、内沿和再往里一圈换成选中框的三圈（浅、中、深），描边不变。</p>
  *
  * <p>每层的"深度"用 4 邻接腐蚀算（离格子边界几步），所以斜边和圆弧也是一像素宽、对角相连的像素线。
  * 半径先从小往大试出"刚好放得下"的值（每格的 16×16 图标完整落在格子底色里，不压到任何一圈框，见 {@link #fitRadius}），
@@ -26,7 +26,7 @@ final class WheelShape {
     static final double GAP = 2.0;
     private static final int MIN_RADIUS = 24;
     private static final int MAX_RADIUS = 200;
-    /** 图标离格子边界至少这么多层：描边 1 + 指向时的三圈选中框 3，图标都压不到。 */
+    /** 图标离格子边界至少这么多层：描边和指向时的三圈选中框都压不到图标。 */
     private static final int ICON_DEPTH = 5;
 
     private static final int OUTLINE = UiPalette.WHEEL_OUTLINE;

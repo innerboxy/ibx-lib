@@ -15,8 +15,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * 第三人称下手持已装填 Ibx 弩时的"端弩"姿势。
  *
- * <p>26.1 的玩家渲染判断端弩姿势时写死了 {@code is(Items.CROSSBOW)}，模组弩装好箭后只会普通地拎着
- * （21.1 时 NeoForge 把这处改成了 {@code instanceof CrossbowItem}，旧版没有这个问题）。
+ * <p>原版玩家渲染判断端弩姿势时写死了 {@code is(Items.CROSSBOW)}，模组弩装好箭后只会普通地拎着。
  * 好在它之前会先问物品的 {@link IClientItemExtensions#getArmPose}，这里给 Ibx 弩挂上：
  * 已装填且没在挥手时返回端弩姿势，其余情况返回 null 交还原版逻辑。</p>
  *

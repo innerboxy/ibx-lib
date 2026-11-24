@@ -17,9 +17,9 @@ import java.util.Optional;
  * {@link ibx.lib.item.IbxHeavyShieldItem} 双手拿，主手还能普通攻击和盾击。
  *
  * <ul>
- *   <li>格挡全走原版的 {@code blocks_attacks} 组件，由构造参数烤：举盾延迟（0 是一举起来就能挡，负数用原版盾的 0.25 秒）、
- *       挡掉比例、水平角度（这两项不大于 0 用原版盾的全挡、90°）；耐久函数、无视格挡的伤害（{@code #minecraft:bypasses_shield}）、格挡音、破碎音都同原版盾。
- *       附魔能力默认 {@link #BASELINE_ENCHANTABILITY}（原版盾没有，这里加上才能上附魔台），注册时自己调 {@code enchantable} 的以注册的为准。
+ *   <li>格挡全走原版的 {@code blocks_attacks} 组件，举盾延迟、挡掉比例、水平角度由构造参数给（见构造方法），
+ *       耐久函数、无视格挡的伤害（{@code #minecraft:bypasses_shield}）、格挡音、破碎音都同原版盾。
+ *       附魔能力默认 {@link #BASELINE_ENCHANTABILITY}（原版盾没有，加上才能上附魔台），注册时自己调 {@code enchantable} 的以注册的为准。
  *       副手装备位（{@code equippableUnswappable(OFFHAND)}）也在这里挂，注册时只给耐久和修复材料。</li>
  *   <li>自动进 {@code #c:tools}、{@code #c:tools/shield}，子类再进各自的 {@code #c:tools/one_handed_shield}、
  *       {@code #c:tools/heavy_shield}（见 {@link ibx.lib.registry.AutoItemTags}）。</li>
@@ -28,13 +28,13 @@ import java.util.Optional;
  * </ul>
  */
 public abstract class IbxAbstractShieldItem extends ShieldItem {
-    /** 原版盾：举盾 0.25 秒后生效。 */
+    /** 原版盾的举盾延迟（秒）。 */
     public static final float BASELINE_BLOCK_DELAY = 0.25F;
-    /** 原版盾：全挡。 */
+    /** 原版盾的挡掉比例。 */
     public static final float BASELINE_BLOCK_FACTOR = 1.0F;
-    /** 原版盾：正面 ±90°。 */
+    /** 原版盾的水平格挡角度（正面 ±角度）。 */
     public static final float BASELINE_BLOCK_ANGLE = 90.0F;
-    /** 附魔能力的默认值，同原版弓、弩、三叉戟（原版盾没有，进不了附魔台）。注册时自己调 {@code enchantable} 的以注册的为准。 */
+    /** 默认附魔能力（原版盾没有，进不了附魔台）。注册时自己调 {@code enchantable} 的以注册的为准。 */
     public static final int BASELINE_ENCHANTABILITY = 1;
 
     /**

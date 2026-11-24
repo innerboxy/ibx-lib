@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.EnumSet;
 
 /**
- * 召唤物跟着主人走，离得太远（同一维度 12 格以上）就瞬移到主人身边。照原版驯服动物的 {@code FollowOwnerGoal}，
+ * 召唤物跟着主人走，离得太远（同一维度）就瞬移到主人身边。照原版驯服动物的 {@code FollowOwnerGoal}，
  * 主人取自召唤物框架，不要求是驯服动物。有目标时不跟（让打架的目标先跑）。
  */
 public class SummonFollowOwnerGoal extends Goal {
@@ -85,7 +85,7 @@ public class SummonFollowOwnerGoal extends Goal {
         }
     }
 
-    /** 在主人周围 2 ~ 3 格找个能站的地方瞬移过去，试 10 次，同原版。 */
+    /** 在主人周围找个能站的地方瞬移过去，范围和次数同原版。 */
     private void teleportNear(BlockPos center) {
         for (int attempt = 0; attempt < 10; attempt++) {
             int dx = this.mob.getRandom().nextIntBetweenInclusive(-3, 3);

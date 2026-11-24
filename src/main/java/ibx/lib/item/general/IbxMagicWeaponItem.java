@@ -48,9 +48,9 @@ import java.util.List;
  * {@code ITEMS.registerItem("fire_tome", p -> new IbxTomeItem(p, 1500, 8.0F, List.of(Identifier.parse("examplemod:fireball"))))}。</p>
  */
 public class IbxMagicWeaponItem extends Item implements SpellContainer {
-    /** 施法时移速倍率的基准值（原版使用物品默认 0.2，太慢）。 */
+    /** 施法时移速倍率的基准值（原版使用物品时的减速太慢）。 */
     public static final float BASELINE_CAST_MOVE_SPEED = 0.5F;
-    /** 附魔能力的默认值，同原版弓、弩、三叉戟。注册时自己调 {@code enchantable} 的以注册的为准。 */
+    /** 默认附魔能力。注册时自己调 {@code enchantable} 的以注册的为准。 */
     public static final int BASELINE_ENCHANTABILITY = 1;
     /** 默认施法动作（法典的），见 {@link #defaultCastAnimation}。动画在 lib 的 {@code player_animations/}。 */
     private static final Identifier CAST_INSTANT = Identifier.fromNamespaceAndPath(IbxLib.MODID, "tome.cast_instant");

@@ -31,12 +31,8 @@ public final class AttachmentRegistry {
             DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, IbxLib.MODID);
 
     /**
-     * 弹药上的远程伤害：Ibx 弓弩发射的瞬间把算好的最终伤害写在箭上，命中时由
-     * {@link ibx.lib.event.DamageHandler} 直接覆盖原版伤害。
-     * 原版弓弩射出的箭没有这个数据，完全不受影响。带序列化：箭跨区块加载、插在地上都不丢。
-     * 读写请走 {@link ibx.lib.api.RangedWeaponApi}。
-     *
-     * <p>26.1 起附加数据只接受 MapCodec（存成一个带字段的对象），所以数值包在 {@code value} 字段里。</p>
+     * 弹药上的远程伤害：Ibx 弓弩发射时写在箭上，命中时由 {@link ibx.lib.event.DamageHandler} 覆盖原版伤害；原版弓弩的箭没有它。
+     * 存盘。读写请走 {@link ibx.lib.api.RangedWeaponApi}。26.1 起附加数据只接受 MapCodec，所以数值包在 {@code value} 字段里。
      */
     public static final Supplier<AttachmentType<Float>> AMMO_RANGED_DAMAGE =
             ATTACHMENT_TYPES.register("ammo_ranged_damage",
@@ -45,9 +41,7 @@ public final class AttachmentRegistry {
                             .build());
 
     /**
-     * 法术弹射物上的伤害快照：施法瞬间算好写上去，命中时由
-     * {@link ibx.lib.api.SpellDamageApi#hurtFromProjectile} 结算。任何实体都能带。
-     * 带序列化：跨区块加载、存盘都不丢。不同步：伤害只在服务端结算。
+     * 法术弹射物上的伤害快照，命中时由 {@link ibx.lib.api.SpellDamageApi#hurtFromProjectile} 结算，任何实体都能带。存盘、不同步。
      * 读写请走 {@link ibx.lib.api.SpellDamageApi}（只读已存在的，不要 {@code getData} 顺手创建默认值）。
      */
     public static final Supplier<AttachmentType<SpellDamageSnapshot>> SPELL_SNAPSHOT =
@@ -57,14 +51,8 @@ public final class AttachmentRegistry {
                             .build());
 
     /**
-     * 当前法力值，上限是属性 {@code max_mana}。读写请走 {@link ibx.lib.api.ManaApi}，
-     * 每 tick 的回复见 {@link ibx.lib.event.ManaHandler}。
-     *
-     * <ul>
-     *   <li>默认 0：新玩家与重生后都从空蓝开始。</li>
-     *   <li>不标 copyOnDeath：死亡重生时不复制（从 0 开始）；从末地返回这类非死亡的重建会原样保留。</li>
-     *   <li>只同步给实体自己：别人看不到你的法力。何时同步由 ManaApi 控制（值是原地修改的）。</li>
-     * </ul>
+     * 当前法力值，读写请走 {@link ibx.lib.api.ManaApi}，回复见 {@link ibx.lib.event.ManaHandler}。
+     * 从 0 开始；不标 copyOnDeath，死亡重生后从空蓝开始（从末地返回这类重建会保留）。只同步给实体自己，何时同步由 ManaApi 控制。
      */
     public static final Supplier<AttachmentType<ManaStorage>> MANA =
             ATTACHMENT_TYPES.register("mana",

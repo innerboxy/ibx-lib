@@ -223,7 +223,7 @@ public final class TargetApi {
 
     /**
      * {@code user} 前方的扇形里的生物，近的排前面：水平距离不超过 {@code range}（加目标半宽）、在面朝方向左右各 {@code halfAngle} 度以内
-     * （贴身的不看角度），上下比 {@code user} 的碰撞箱多 1 格。排除规则同 {@link #inCylinder}，也排除 {@code user} 自己。
+     * （贴身的不看角度），上下比 {@code user} 的碰撞箱稍宽。排除规则同 {@link #inCylinder}，也排除 {@code user} 自己。
      *
      * @param needSight 要不要 {@code user} 看得见（中间没有墙）
      */

@@ -23,7 +23,7 @@ import net.minecraft.world.item.component.Weapon;
 public class IbxHammerItem extends IbxMeleeWeaponItem {
     /** 左键动作的默认预设。 */
     public static final Identifier PRESET = BetterCombatCompat.builtin("hammer");
-    /** 把盾打掉几秒（原版斧 5 秒）。 */
+    /** 把盾打掉几秒（同原版斧）。 */
     public static final float DISABLE_BLOCKING_SECONDS = 5.0F;
 
     /**

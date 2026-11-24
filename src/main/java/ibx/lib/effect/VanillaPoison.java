@@ -14,7 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
  * 修改原版中毒（服务端配置 {@link Config#MODIFY_VANILLA_POISON} 打开时，由 {@code mixin/PoisonMobEffectMixin} 接管扣血）。
  *
  * <ul>
- *   <li>每次扣血 = 中毒等级：I 级 1 点，每级 +1，不封顶；扣血间隔固定 {@value #INTERVAL} tick，不随等级变（原版是 {@code 25 >> 放大等级}）。</li>
+ *   <li>每次扣血 = 中毒等级，不封顶；扣血间隔固定 {@value #INTERVAL} tick，不随等级变（原版是 {@code 25 >> 放大等级}）。</li>
  *   <li>伤害类型换成 {@link #DAMAGE_TYPE}：在 {@code neoforge:is_poison} 里（所以照原版中毒无视护甲、无击退等），
  *       另加了 {@code minecraft:bypasses_cooldown}，不吃受伤无敌时间。原版的 {@code neoforge:poison} 不改。</li>
  *   <li>照原版不会把生物毒死：血量剩 1 点就不再扣，扣血也最多扣到 1 点。</li>

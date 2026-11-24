@@ -37,7 +37,7 @@ public final class BlockWaveRendering {
     private BlockWaveRendering() {}
 
     private static final ContextKey<List<Pop>> POPS = new ContextKey<>(Identifier.fromNamespaceAndPath(IbxLib.MODID, "block_wave"));
-    /** 弹起来以后往下落的重力（格 / tick²）：弹 0.5 格约 3 tick 落回，浪是一道三四格宽的坎，不是一大片一起抬着。 */
+    /** 弹起来以后往下落的重力（格 / tick²）：落得快，浪才是一道窄坎，不是一大片一起抬着。 */
     private static final float GRAVITY = 0.44F;
     /** 最远那圈比最近那圈矮多少（比例）。 */
     private static final float FAR_FALLOFF = 0.4F;

@@ -32,7 +32,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 public final class SpellCastInput {
     private SpellCastInput() {}
 
-    /** 右键开始后最多等多久服务端的读条同步过来（2 秒，留足延迟）。 */
+    /** 右键开始后最多等多久服务端的读条同步过来（留足延迟）。 */
     private static final int START_GRACE_TICKS = 40;
 
     /** 这次右键施法是按切换模式开始的：右键松开也不停，等再按一下。 */

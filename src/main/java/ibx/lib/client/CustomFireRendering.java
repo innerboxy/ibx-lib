@@ -41,8 +41,8 @@ import java.util.Map;
  * <ul>
  *   <li>第三人称身上的火苗（只管换色的火 {@link CustomFire}）：抽取渲染状态时把实体的 {@code fire_look} 抄进状态（{@link #LOOK}），
  *       {@code FlameFeatureRendererMixin} 画火苗时按它换成 {@link #sprite} 的两张图；</li>
- *   <li>第一人称屏幕上的火（原版火和换色火都管）：原版镜头前那两大片挡准星的火不画了（NeoForge 的 {@link RenderBlockScreenEffectEvent}），
- *       改成一个界面层，照粉雪冻结的画法把一张火焰边框拉满屏幕：火只在四角、后面一层暖色热晕，中间全空。
+ *   <li>第一人称屏幕上的火（原版火和换色火都管）：不画原版镜头前那两大片挡准星的火（NeoForge 的 {@link RenderBlockScreenEffectEvent}），
+ *       改成一个界面层，照粉雪冻结的画法把一张火焰边框拉满屏幕，中间留空。
  *       着火 / 熄灭各 {@value #FADE_TICKS} tick 淡入淡出；同原版，有抗火也照画、按 F1 隐藏界面时也画。</li>
  *   <li>客户端配置 {@code replaceFireOverlay} 关掉时，第一人称回到原版的两大片火；换色火照原版的位置用换色的贴图再画一遍。</li>
  * </ul>

@@ -14,11 +14,8 @@ public final class Config {
     private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
     /**
-     * 是否保留原版的跳劈暴击（下落攻击必定暴击）。
-     *
-     * <p>默认关闭：暴击完全由 {@code critical_chance} 属性决定，跳劈不再自动暴击。
-     * 开启后跳劈仍然必定暴击，并与概率暴击取或——即跳劈时必暴，平地攻击仍按概率判定。
-     * 无论开关如何，暴击的伤害倍率一律走 {@code critical_damage}，不再是原版写死的 1.5 倍。</p>
+     * 是否保留原版的跳劈暴击（下落攻击必定暴击）。关闭时暴击完全由 {@code critical_chance} 属性决定；
+     * 开启后跳劈必暴、平地仍按概率。两种情况暴击倍率都走 {@code critical_damage}。
      */
     public static final ModConfigSpec.BooleanValue ENABLE_VANILLA_CRITICAL = BUILDER
             .comment("是否保留原版跳劈暴击（下落攻击必定暴击）。",
@@ -40,8 +37,8 @@ public final class Config {
             .define("hideEquipmentWhenInvisible", true);
 
     /**
-     * 是否修改原版中毒（见 {@link ibx.lib.effect.VanillaPoison}）：每次扣血 = 等级（I 级 1 点、每级 +1，不封顶），
-     * 每 10 tick 扣一次（不随等级变），并且不吃受伤无敌时间。默认关闭，单独用 lib 时保持原版。
+     * 是否修改原版中毒（见 {@link ibx.lib.effect.VanillaPoison}）：每次扣血 = 等级，扣血间隔固定、不随等级变，
+     * 并且不吃受伤无敌时间。默认关闭，单独用 lib 时保持原版。
      */
     public static final ModConfigSpec.BooleanValue MODIFY_VANILLA_POISON = BUILDER
             .comment("是否修改原版中毒。",

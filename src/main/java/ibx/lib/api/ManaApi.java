@@ -114,7 +114,7 @@ public final class ManaApi {
      * 改值、按需同步、发变化事件。
      *
      * <p>同步节流：跳变（消耗、增加、设值）立即同步；逐 tick 的回复只在整数部分变了、
-     * 或刚好到达 0 / 上限时才同步，界面显示整数就不会有误差，回复中每秒只发两三个包。</p>
+     * 或刚好到达 0 / 上限时才同步，界面显示整数不会有误差，也不用每 tick 发包。</p>
      */
     private static void change(LivingEntity entity, ManaStorage storage, float newValue, boolean forceSync) {
         float oldValue = storage.mana;

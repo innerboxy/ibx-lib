@@ -43,11 +43,8 @@ public final class CriticalStrikeApi {
     }
 
     /**
-     * 远程、法术暴击命中时补上原版近战暴击的那套表现：暴击粒子 + 暴击音效。只在服务端调用。
-     *
-     * <p>原版近战在 {@code Player#attack} 里做同样两件事，只是位置取的是玩家自己；
-     * 远程射手、施法者可能在几十格外，所以这里都放在被击中的目标身上。粒子沿用原版的动画包
-     * （{@code CRITICAL_HIT}），客户端收到后自己生成跟踪粒子发射器，和近战完全一致。</p>
+     * 远程、法术暴击命中时补上原版近战暴击的表现（暴击粒子 + 音效）。只在服务端调用。
+     * 原版近战放在玩家自己身上，这里放在被击中的目标身上（射手、施法者可能离得很远）。
      */
     public static void spawnEffects(LivingEntity target) {
         target.level().playSound(null, target.getX(), target.getY(), target.getZ(),

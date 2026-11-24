@@ -184,9 +184,7 @@ public abstract class Spell {
     public void onCastEnd(CastContext ctx, CastEndReason reason) {
     }
 
-    /**
-     * 法术的数值，只在注册行里用。默认：不耗蓝、无冷却、瞬发、引导 10 tick 一次、最低蓄力 10%、可被打断、按法器放默认施法动作。
-     */
+    /** 法术的数值，只在注册行里用。默认：不耗蓝、无冷却、瞬发、可被打断、按法器放默认施法动作。 */
     public static final class Properties {
         float manaCost;
         float cooldown;
@@ -248,7 +246,7 @@ public abstract class Spell {
         }
 
         /**
-         * 专属施法动作，盖过法器的默认动作。动画自己定循环：只放一遍的放完就停；循环的放到施法结束再淡出（至少放 0.6 秒）。
+         * 专属施法动作，盖过法器的默认动作。动画自己定循环：只放一遍的放完就停；循环的放到施法结束再淡出（有最短播放时长）。
          * 只写一个动画，所有法器都用它；左手施法时自动镜像。
          */
         public Properties castAnimation(Identifier animation) {

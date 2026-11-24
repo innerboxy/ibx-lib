@@ -4,12 +4,12 @@ import ibx.lib.IbxLib;
 import net.minecraft.resources.Identifier;
 
 /**
- * HUD 用到的 GUI sprite，贴图在 {@code assets/ibx_lib/textures/gui/sprites/hud/}，尺寸见各组的注释。
+ * HUD 用到的 GUI sprite，贴图在 {@code assets/ibx_lib/textures/gui/sprites/hud/}，尺寸见 {@link IbxHud} 里的常量。
  */
 final class HudSprites {
     private HudSprites() {}
 
-    // 条：89×15（槽在 (4,4)，81×7）；光边 91×17；流光 12×7；蓝条宝石 7×7
+    // 条：底、光边、流光、蓝条宝石
     static final Identifier BAR_BACKGROUND = id("bar/background");
     static final Identifier BAR_MANA = id("bar/mana");
     static final Identifier BAR_CAST = id("bar/cast");
@@ -24,8 +24,8 @@ final class HudSprites {
     static final Identifier BAR_RESULT_CANCELLED = id("bar/result_cancelled");
     static final Identifier BAR_RESULT_OUT_OF_MANA = id("bar/result_out_of_mana");
 
-    // 生命条、饥饿条：2 倍精度，贴图 180×26 画成 90×13；生命条底板在左、槽 (19,3) 68×7；
-    // 饥饿条底板在右、左块 (3,3) 33×7、右块 (38,3) 33×7。填充图只画槽里那一段，按 u 偏移截取
+    // 生命条、饥饿条：2 倍精度贴图；生命条底板在左，饥饿条底板在右、槽分左右两块。
+    // 填充图只画槽里那一段，按 u 偏移截取
     static final Identifier HEALTH_FRAME = id("bar/health_frame");
     static final Identifier FOOD_FRAME = id("bar/food_frame");
     static final Identifier HEALTH = id("bar/health");
@@ -36,10 +36,10 @@ final class HudSprites {
     static final Identifier HUNGER = id("bar/hunger");
     static final Identifier HUNGER_EFFECT = id("bar/hunger_effect");
     static final Identifier SATURATION = id("bar/saturation");
-    // 坐骑条：同饥饿条底板在右，槽只有一段 (3,3) 68×7
+    // 坐骑条：同饥饿条底板在右，槽只有一段
     static final Identifier MOUNT_FRAME = id("bar/mount_frame");
     static final Identifier MOUNT = id("bar/mount");
-    // 氧气圈：画在生命条框上，同尺寸 180×26；上下两边各 2 像素 + 右端 2 列，左端紧贴底板，按 u 从左截取
+    // 氧气圈：画在生命条框上，同尺寸；上下两边 + 右端几列，左端紧贴底板，按 u 从左截取
     static final Identifier HEALTH_AIR = id("bar/health_air");
     static final Identifier HEALTH_DROWN = id("bar/health_drown");
 

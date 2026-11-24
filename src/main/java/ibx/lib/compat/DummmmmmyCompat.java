@@ -24,16 +24,13 @@ public final class DummmmmmyCompat {
     public static final String MODID = "dummmmmmy";
 
     /**
-     * 法术伤害（{@code #ibx_lib:is_spell}）在假人身上跳出的数字颜色，<b>ARGB</b>。取 HUD 蓝条填充的主色
-     * {@code #3A7CFF}，和法力一眼对上；与假人默认的各色都不撞（最近的溺水是偏青的 {@code #1898E3}）。
+     * 法术伤害（{@code #ibx_lib:is_spell}）在假人身上跳出的数字颜色，<b>ARGB</b>：取 HUD 蓝条的主色，和法力一眼对上，也不和假人默认的各色撞。
      *
-     * <p><b>最高字节必须是 FF</b>：假人 26.1 版的数字粒子用颜色自己的最高字节当不透明度（{@code withAlpha} 里
-     * {@code (color >>> 24) × 淡出}），写成 {@code 0x3A7CFF} 会画成全透明——数字生成了却看不见。
-     * 它"没匹配上"时返回的 -1 也是 {@code 0xFFFFFFFF}（不透明白）。</p>
+     * <p><b>最高字节必须是 FF</b>：假人 26.1 版的数字粒子拿颜色的最高字节当不透明度，不写会画成全透明。</p>
      *
      * <p>只在假人配置里<b>没有任何条目匹配</b>这个伤害类型时才用：玩家在 {@code dummmmmmy-client.toml} 的
-     * {@code damage_type_colors} 里写 {@code "#ibx_lib:is_spell"}（或具体类型）就能改成别的颜色；
-     * 自建类型打了原版 {@code is_fire} 之类的标签，会先匹配假人自带的那一条（火焰橙）。暴击照假人的暴击样式显示。</p>
+     * {@code damage_type_colors} 里写 {@code "#ibx_lib:is_spell"}（或具体类型）就能改；
+     * 打了原版 {@code is_fire} 之类标签的类型会先匹配假人自带的那一条。</p>
      */
     public static final int SPELL_DAMAGE_COLOR = 0xFF3A7CFF;
 

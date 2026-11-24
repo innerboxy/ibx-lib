@@ -53,10 +53,10 @@ import org.jspecify.annotations.Nullable;
  * <p>默认行为（都能在子类里改，见各个 {@code get…} / {@code is…} 方法）：</p>
  * <ul>
  *   <li>直线飞、不受重力、空气和水里都<b>不减速</b>（原版雪球那类每 tick 掉 1%，在水里掉 20%，所以不继承 {@code ThrowableProjectile}）；</li>
- *   <li>飞 {@link #getLifetime()} tick（默认 100，5 秒）后消失，消失前调 {@link #onExpire()}；</li>
+ *   <li>飞 {@link #getLifetime()} tick 后消失，消失前调 {@link #onExpire()}；</li>
  *   <li>打中第一个目标就结束（{@link #getPierce()} 为 0），设了穿透则穿过去，同一个目标只打一次；</li>
  *   <li>不打施法者自己；友伤保护开着时（快照默认）直接穿过友方（宠物、同队、关了 PvP 的玩家），不在他们身上炸；</li>
- *   <li>不追踪；{@link #getHomingStrength()} 大于 0 时追前方 60° 内最近的可伤害生物；</li>
+ *   <li>不追踪；{@link #getHomingStrength()} 大于 0 时追前方一定角度内最近的可伤害生物；</li>
  *   <li>进水照飞；{@link #isExtinguishedByWater()} 为 true 时一进水就熄灭（调 {@link #onExpire()}）；</li>
  *   <li>撞到方块、打中最后一个目标都算"命中结束"：调 {@link #onImpact}，客户端播 {@link #impactParticles()}，然后消失；
  *       子类想在半路主动结束（空中引爆）调 {@link #impact()}。</li>
@@ -72,7 +72,7 @@ import org.jspecify.annotations.Nullable;
 public abstract class SpellProjectile extends Projectile {
     /** 命中结束时发给客户端的实体事件，客户端据此播 {@link #impactParticles()}。 */
     private static final byte IMPACT_EVENT = 3;
-    /** 追踪只看前方这个角度以内（cos 60°）。 */
+    /** 追踪只看前方这个角度以内（存的是夹角的余弦）。 */
     private static final double HOMING_CONE = 0.5;
     /** 出发点在眼睛下方多少格。 */
     private static final double SPAWN_DROP = 0.25;
@@ -272,7 +272,7 @@ public abstract class SpellProjectile extends Projectile {
         this.needsSync = true;
     }
 
-    /** 前方 60° 以内、能打的、最近的生物。 */
+    /** 追踪角度以内、能打的、最近的生物。 */
     private @Nullable LivingEntity findHomingTarget(double range) {
         Vec3 heading = this.getDeltaMovement().normalize();
         LivingEntity best = null;

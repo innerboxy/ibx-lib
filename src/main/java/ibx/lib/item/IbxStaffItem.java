@@ -24,13 +24,12 @@ import java.util.List;
  * <p>左键动作默认用 Better Combat 的 {@code bettercombat:wand}（{@link #PRESET}），写成物品的默认组件，不用每根法杖再写
  * {@code weapon_attributes} 文件；想换，在传进来的 Properties 上先调一次 {@link BetterCombatCompat#preset}。没装 Better Combat 时是原版挥臂。</p>
  *
- * <p>施法动作用法杖自己的三段（lib 的 {@code player_animations/staff_cast.json}）：右手抬起、法杖向前倾、左手微微往后；
- * 瞬发摆一下就收回，吟唱时右手连着法杖微微转圈，引导、蓄力时微微抖动。
- * 动作按这样的握法做：第三人称法杖和手臂垂直（手持模型沿 +Y、握点在模型中心、第三人称显示不旋转），
+ * <p>施法动作用法杖自己的一套（lib 的 {@code player_animations/staff_cast.json}），按这样的握法做：
+ * 第三人称法杖和手臂垂直（手持模型沿 +Y、握点在模型中心、第三人称显示不旋转），
  * 所以手臂往前抬起时法杖才立起来。新法杖的手持模型照这个握法摆，就能直接用这套动作。</p>
  */
 public class IbxStaffItem extends IbxMagicWeaponItem {
-    /** 攻速基数默认值：+ 玩家的 4 = 显示的 1.2，同镐。 */
+    /** 攻速基数默认值：+ 玩家的 4 = 显示的攻速。 */
     public static final float DEFAULT_ATTACK_SPEED = -2.8F;
     /** 左键动作的默认预设。 */
     public static final Identifier PRESET = BetterCombatCompat.builtin("wand");

@@ -19,12 +19,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * 原版三叉戟打中时的伤害：被接管的原版三叉戟掷出时把远程伤害记在 {@code ammo_ranged_damage} 附加数据上
  * （玩家见 {@code TridentItemMixin}，溺尸见 {@code DrownedMixin}），这里拿它代替原版写死的 8。
  *
- * <p>记下的是附魔前的值：原版接着按戟上的附魔（穿刺）加伤害，算好的数再写回附加数据——命中结算
- * （{@link ibx.lib.event.DamageHandler}）会用附加数据盖掉传进去的伤害，不写回的话穿刺的加成就丢了。
- * 之后的暴击倍率、难度缩放也在那里，同 {@code IbxThrownTrident}。</p>
+ * <p>记下的是附魔前的值：原版接着按穿刺加伤害，算好的数要写回附加数据，因为命中结算
+ * （{@link ibx.lib.event.DamageHandler}）会用附加数据盖掉传进去的伤害。暴击倍率、难度缩放也在那里，同 {@code IbxThrownTrident}。</p>
  *
- * <p>没有附加数据的戟（关掉接管开关时掷出的、发射器射出的、指令召出的）一律照原版。判断只看附加数据、不问开关，
- * 开关改了之后还在飞的戟照它出手时的规则算。</p>
+ * <p>没有附加数据的戟（关掉接管时掷出的、发射器射出的、指令召出的）照原版。只看附加数据、不问开关，
+ * 所以开关改了之后还在飞的戟照出手时的规则算。</p>
  *
  * @see VanillaRangedWeapons
  */

@@ -25,7 +25,7 @@ import java.util.Optional;
 public final class RangedWeaponApi {
     private RangedWeaponApi() {}
 
-    /** 满蓄 tick 的下限：属性总值再小也至少 1 tick，避免除零。 */
+    /** 满蓄 tick 的下限：属性总值再小也不低于它，避免除零。 */
     public static final int MIN_FULL_DRAW_TICKS = 1;
 
     /**
@@ -46,7 +46,7 @@ public final class RangedWeaponApi {
      * 服务端与客户端都可调用（属性已同步）。
      */
     public static int getFullDrawTicks(LivingEntity shooter, ItemStack weapon) {
-        // draw_speed 下限 0.01，不会除以零；最坏 1024 ÷ 0.01 × 20 ≈ 200 万 tick，int 装得下。
+        // draw_speed 有正的下限，不会除以零；最坏情况 int 也装得下。
         double seconds = readAttribute(shooter, weapon, AttributeRegistry.DRAW_TIME)
                 / readAttribute(shooter, weapon, AttributeRegistry.DRAW_SPEED);
         return Math.max(MIN_FULL_DRAW_TICKS, (int) Math.round(seconds * 20.0D));
@@ -78,23 +78,14 @@ public final class RangedWeaponApi {
     }
 
     /**
-     * 自动射击的每 tick 判定，由弓弩的 {@code onUseTick} 调用：开了自动射击且已到满蓄 tick，
-     * 就当作玩家此刻松开了右键——弓射出；弩此时已在同一 tick 的 onUseTick 里装填完毕（26.1 原版拉满即装），
-     * 这里只是结束使用。之后客户端发现不再使用物品，只要右键还按着，原版的按住重复使用逻辑会自动再次拉弓，
-     * 于是按住即连发；弩装填好后同样由那套逻辑扣扳机。
+     * 自动射击的每 tick 判定，由弓弩的 {@code onUseTick} 调用：开了自动射击且已到满蓄，就当作玩家此刻松开右键
+     * （弓射出；弩在同一 tick 已装填完毕，这里只结束使用）。右键还按着时原版的按住重复使用会再拉弓 / 扣扳机，于是按住即连发。
      *
-     * <p><b>只对玩家生效</b>：生物的拉弓与射击由 AI 目标自己掌控（拉满后先 stopUsingItem 再射），
-     * 这里替它停用会让它重新拉弓、永远射不出去。</p>
+     * <p><b>只对玩家生效</b>：生物的拉弓与射击由 AI 自己掌控，替它停用会让它永远射不出去。
+     * 两端都会调用，客户端那次只做预测。</p>
      *
-     * <p>服务端与客户端都会调用，与手动松手一致：客户端那次只做预测（弓不射；弩的装填只在服务端做，
-     * 客户端靠同步得知），真正的发射与同步由服务端负责。</p>
-     *
-     * <p>这里复刻了 {@code LivingEntity#releaseUsingItem}，但<b>去掉了它末尾的 updatingUsingItem()</b>：
-     * 那一步（弩这类 useOnRelease 的物品会走）会再跑一遍 onUseTick、又回到本方法，无限递归直到栈溢出。
-     * 本方法本身就在 onUseTick 里，这一 tick 已经算过了，不需要补。</p>
-     *
-     * <p>停用后原版 {@code updateUsingItem} 的剩余步骤（26.1 起对弓会走一次 completeUsingItem）
-     * 面对已清空的使用物品都是空操作，不会重复释放。</p>
+     * <p>复刻了 {@code LivingEntity#releaseUsingItem}，但<b>去掉了末尾的 updatingUsingItem()</b>：
+     * 弩这类 useOnRelease 的物品会再跑一遍 onUseTick、回到本方法，无限递归。</p>
      *
      * @param remainingTicks {@code onUseTick} 收到的剩余使用 tick
      * @return 是否已释放
@@ -119,9 +110,8 @@ public final class RangedWeaponApi {
     }
 
     /**
-     * 读属性总值。本模组的属性挂在所有生物上，正常都直接读属性——武器在主手时其修饰符已生效。
-     * 没挂的实体理论上不存在，这里只防万一：属性默认值 + 武器自身的 ADD_VALUE 修饰符，
-     * 再按属性上下限截断（否则 draw_speed 可能被算成 0 以下）。
+     * 读属性总值。本模组的属性挂在所有生物上，正常直接读；没挂时只防万一：
+     * 属性默认值 + 武器自身的 ADD_VALUE 修饰符，再按属性上下限截断（免得 draw_speed 算成 0 以下）。
      */
     private static double readAttribute(LivingEntity shooter, ItemStack weapon, Holder<Attribute> attribute) {
         if (shooter.getAttributes().hasAttribute(attribute)) {

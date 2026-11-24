@@ -21,9 +21,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Ibx 弓弩的物品模型属性（拉弓动画）。
  *
- * <p>26.1 的物品模型由 {@code assets/<命名空间>/items/<物品名>.json} 按"属性"挑选，旧版那套按物品实例
- * 注册的模型谓词（ItemProperties）已被移除。原版弓的拉弓阶段用的是 {@code minecraft:use_duration}
- * 配 {@code scale: 0.05}，等于写死 20 tick 拉满，所以这里注册 {@link #PULL}：
+ * <p>物品模型由 {@code assets/<命名空间>/items/<物品名>.json} 按"属性"挑选。原版弓的拉弓阶段用的是
+ * {@code minecraft:use_duration} 配 {@code scale: 0.05}，等于写死 20 tick 拉满，所以这里注册 {@link #PULL}：
  * 已拉弓 tick ÷ 满蓄 tick（draw_time ÷ draw_speed 算出），让拉弓阶段跟着自定义拉弓时间走。
  * 属性按 id 全局生效，{@link IbxBowItem} / {@link IbxCrossbowItem} 及其子类（含其他模组注册的）都能直接用。</p>
  *

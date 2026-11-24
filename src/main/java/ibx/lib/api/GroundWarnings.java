@@ -10,12 +10,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 地面预警：地上标一块范围（圆 {@link #circle} / 长条 {@link #line} / 扇形 {@link #fan} / 环 {@link #ring}）一段时间，提醒这里马上要挨打。只管画，到点要触发什么由调用的一方自己算。
- * 画法和目标选择读条时地上的提示一样（{@code client.ground.GroundShapes}：中间填色、边框稍深、贴着地形起伏、自发光），
- * 颜色取客户端配置里那个阵营的颜色（默认敌方红）；不跟「显示敌方生物的提示」开关走，关了也照样显示。
+ * 地面预警：地上标一块范围（圆 {@link #circle} / 长条 {@link #line} / 扇形 {@link #fan} / 环 {@link #ring}）一段时间，提醒这里马上要挨打。
+ * 只管画，到点触发什么由调用方自己算。画法同目标选择读条时地上的提示，颜色取客户端配置里那个阵营的颜色；不受「显示敌方生物的提示」开关影响。
  *
- * <p>服务端发一个包（{@link GroundWarningPayload}）给附近的玩家，客户端按收到那一刻的世界时间到点自己删；发出去以后才走进范围的玩家
- * 看不到这一块（预警一般就亮一两秒）。返回的编号可以拿去 {@link #cancel}（比如 Boss 死了提前收掉）。</p>
+ * <p>服务端发一个包（{@link GroundWarningPayload}）给附近的玩家，客户端到点自己删；发出后才走进范围的玩家看不到。
+ * 返回的编号可以拿去 {@link #cancel}（比如 Boss 死了提前收掉）。</p>
  */
 public final class GroundWarnings {
     private GroundWarnings() {}

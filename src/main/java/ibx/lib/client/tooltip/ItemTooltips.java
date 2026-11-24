@@ -40,7 +40,7 @@ import java.util.function.Consumer;
 public final class ItemTooltips {
     private ItemTooltips() {}
 
-    /** 说明行的最大宽度（GUI 像素）：大约 20 个汉字。 */
+    /** 说明行的最大宽度（GUI 像素）。 */
     private static final int MAX_WIDTH = 180;
 
     /** 一件物品的一段说明：往 tooltip 里按顺序加行。 */

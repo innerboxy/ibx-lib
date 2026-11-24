@@ -77,7 +77,7 @@ public final class TargetIndicatorRendering {
 
     /**
      * 重生、换维度：本机玩家换了一个对象，客户端世界也可能换了。实体 id 在新世界里另有所指，
-     * 换之前没收到「不画了」的提示会挂到不相干的实体脚下，所以全部丢掉，正在读条的会在 20 tick 内重发过来。
+     * 换之前没收到「不画了」的提示会挂到不相干的实体脚下，所以全部丢掉，正在读条的过一会儿会重发过来。
      */
     private static void onClone(ClientPlayerNetworkEvent.Clone event) {
         ENTRIES.clear();

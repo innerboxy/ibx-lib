@@ -33,18 +33,16 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * 接管原版弓：行为与 {@link IbxBowItem} 一致，数值见 {@link VanillaRangedWeapons#BOW}。
+ * 接管原版弓：行为和 {@link IbxBowItem} 一致，数值见 {@link VanillaRangedWeapons#BOW}。
  *
- * <p>原版 {@code releaseUsing} 把二次蓄力曲线（除以 20）、箭速 {@code pow * 3.0}、满蓄才暴击、
- * 没有伤害参数全写在一个方法里，逐点改要四五处且伤害快照只能绕路反推，所以整段接管：
- * 在方法头判断是被接管的原版弓就改走 {@link #ibx_lib$releaseUsing} 并取消原方法。
+ * <p>原版 {@code releaseUsing} 把蓄力曲线、箭速、暴击全写在一个方法里，也没有伤害参数，所以整段接管：
+ * 被接管的原版弓改走 {@link #ibx_lib$releaseUsing} 并取消原方法。
  * <b>那段代码是 {@link IbxBowItem#releaseUsing} / {@code shootWithDamage} 的复刻</b>，改一边要同步另一边
- * （公式部分都在 {@link RangedWeaponApi}，两边共用）。</p>
+ * （公式在 {@link RangedWeaponApi}，两边共用）。</p>
  *
- * <p>本类继承 {@link ProjectileWeaponItem}（即原版弓的父类），这样才能直接调用 protected 的
- * {@code createProjectile} / {@code shootProjectile} / {@code draw}，并以 super 调用覆写父类方法。
- * 原版弓没有声明 {@code onUseTick} 与 {@code appendHoverText}，本类补上的这两个方法会成为弓的覆写；
- * 不是被接管的原版弓（其他模组的弓调 super 进来）一律交回父类，行为不变。</p>
+ * <p>继承 {@link ProjectileWeaponItem}（原版弓的父类）才能调 protected 的
+ * {@code createProjectile} / {@code shootProjectile} / {@code draw}。原版弓没声明 {@code onUseTick} 和
+ * {@code appendHoverText}，这里补的两个方法会成为弓的覆写；不是被接管的原版弓一律交回父类，行为不变。</p>
  */
 @Mixin(BowItem.class)
 public abstract class BowItemMixin extends ProjectileWeaponItem {

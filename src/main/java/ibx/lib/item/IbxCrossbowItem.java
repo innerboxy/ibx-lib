@@ -43,9 +43,9 @@ import java.util.function.Predicate;
  *   <li>装填时长由射手的 draw_time ÷ draw_speed 决定。原版的 {@code getChargeDuration} 是 static 无法重写，
  *       所以重写了用到它的两个入口：{@link #onUseTick}（装填音效与拉满装填）、{@link #releaseUsing}；
  *       发射流程（shoot / performShooting）不动，多重射击等原版机制照旧。</li>
- *   <li>同 26.1 原版：拉满的那一刻就在服务端装填，不必松手；松手只是结束这次使用。</li>
+ *   <li>同原版：拉满的那一刻就在服务端装填，不必松手；松手只是结束这次使用。</li>
  *   <li>箭速由 {@link #getArrowVelocity} 决定，只管飞行手感，不影响伤害；烟花火箭仍走原版速度。</li>
- *   <li>装填音效改为按 tick 等值判断，不再用原版那两个所有玩家共用的 Item 级标记字段。</li>
+ *   <li>装填音效按 tick 等值判断，不用原版那两个所有玩家共用的 Item 级标记字段。</li>
  *   <li>只能主手使用。</li>
  *   <li>带 {@code auto_fire} 组件时装填完毕自动松手，见 {@link RangedWeaponApi#tickAutoFire}。</li>
  *   <li>自动进 {@code #c:tools/crossbow}，加上 {@link IbxRangedWeaponItem} 的 {@code #c:tools}、{@code #c:tools/ranged_weapon}
@@ -54,16 +54,16 @@ import java.util.function.Predicate;
  *       给的被动属性会和它们合并，排在后面（见 {@link IbxAttributeModifiers}）。</li>
  * </ul>
  *
- * <p>注册：26.1 起 {@link Item.Properties} 必须先带上物品 id 才能构造物品，请用
+ * <p>注册：{@link Item.Properties} 必须先带上物品 id 才能构造物品，请用
  * {@code DeferredRegister.Items#registerItem} 注册，在工厂里使用传进来的 Properties，
  * 耐久、稀有度、防火等也设在它上面（原版弩耐久 465，不设则不会损坏），例如
  * {@code ITEMS.registerItem("my_crossbow", p -> new IbxCrossbowItem(p.durability(465), 9.0F, 1.25F))}。
  * 装填动画的模型写法见 {@link ibx.lib.client.RangedWeaponModelProperties}。</p>
  */
 public class IbxCrossbowItem extends CrossbowItem implements IbxRangedWeaponItem {
-    /** 本类型的基准装填秒数（原版弩 25 tick）。 */
+    /** 本类型的基准装填秒数（同原版弩）。 */
     public static final float BASELINE_DRAW_TIME = 1.25F;
-    /** 本类型的基准箭速（原版弩射箭 3.15）。 */
+    /** 本类型的基准箭速（同原版弩射箭）。 */
     public static final float BASELINE_ARROW_VELOCITY = 3.15F;
     private static final float START_SOUND_PERCENT = 0.2F;
     private static final float MID_SOUND_PERCENT = 0.5F;
@@ -138,8 +138,8 @@ public class IbxCrossbowItem extends CrossbowItem implements IbxRangedWeaponItem
      *
      * <p>原版算速度的 {@code getShootingPower} 是 private static，改不了，只能在这一层换：
      * 玩家射击（{@code use}）和生物射击（{@code CrossbowAttackMob#performCrossbowAttack}）
-     * 都要经过本方法，所以两条路一起生效——<b>包括掠夺者、疣猪兽用它射出的弩箭</b>
-     * （原版生物固定按 1.6 发射，改后按武器箭速走）。</p>
+     * 都要经过本方法，所以两条路一起生效，<b>包括掠夺者、疣猪兽用它射出的弩箭</b>
+     * （原版生物固定按 1.6 发射，这里换成武器箭速）。</p>
      *
      * <p>装的是烟花火箭时保持原样：烟花本来就是另一套速度（1.6），且它不是箭。</p>
      */
@@ -177,7 +177,7 @@ public class IbxCrossbowItem extends CrossbowItem implements IbxRangedWeaponItem
     }
 
     /**
-     * 装填音效与装填都在服务端按已拉弦 tick 判断；拉满那一刻装填（同 26.1 原版）。
+     * 装填音效和装填都在服务端按已拉弦 tick 判断；拉满那一刻装填（同原版）。
      * 生物的装填 AI 在拉满时调 {@code releaseUsingItem}，原版会为弩再补跑一次本方法，装填同样发生在这里。
      */
     @Override

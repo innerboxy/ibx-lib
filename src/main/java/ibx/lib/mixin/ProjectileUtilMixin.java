@@ -12,17 +12,14 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * 让生物用本模组的弓射出的箭也带上伤害快照，伤害口径与玩家一致。
+ * 让生物用本模组的弓射出的箭也带上伤害快照，伤害口径和玩家一致。
  *
- * <p>玩家射击走的是物品自己的发射流程，在那里写快照；但生物不走物品——
- * {@code AbstractSkeleton#performRangedAttack} 与 {@code Illusioner#performRangedAttack} 都是自己
- * 造箭，只经过 {@code ProjectileUtil.getMobArrow}，箭的伤害由 {@code setBaseDamageFromMob} 按难度定。
- * 在这个唯一的汇合点补写快照，两种生物一并覆盖，别的模组调它也照顾到。
- * 快照会覆盖原版按难度浮动的箭伤，射中玩家时的难度缩放由 {@code DamageHandler} 补回。</p>
+ * <p>生物射箭不走物品的发射流程：{@code AbstractSkeleton#performRangedAttack} 和 {@code Illusioner#performRangedAttack}
+ * 都自己造箭，只经过 {@code ProjectileUtil.getMobArrow}。在这个汇合点补写快照，两种生物一并覆盖，别的模组调它也照顾到。
+ * 快照会盖掉原版按难度浮动的箭伤，射中玩家时的难度缩放由 {@code DamageHandler} 补回。</p>
  *
- * <p>{@code power} 就是 {@code performRangedAttack} 收到的力度，对弓 AI 而言
- * 即蓄力百分比（已由 {@link RangedBowAttackGoalMixin} 换成线性值）。
- * 判断口径见 {@link RangedWeaponApi#isManagedBow}，不认的武器一律不碰。</p>
+ * <p>{@code power} 对弓 AI 而言是蓄力百分比（已由 {@link RangedBowAttackGoalMixin} 换成线性值）。
+ * 只认 {@link RangedWeaponApi#isManagedBow} 认的武器，其余一律不碰。</p>
  */
 @Mixin(ProjectileUtil.class)
 public class ProjectileUtilMixin {

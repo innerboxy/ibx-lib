@@ -56,9 +56,9 @@ import org.jspecify.annotations.Nullable;
  * <ul>
  *   <li>对范围里<b>能伤害的</b>生物造成快照伤害（{@link #affects} + {@link #affect}）：不打施法者，友伤保护开着时（快照默认）不打友方；
  *       治疗圈之类重写这两个方法（友方、{@link SpellDamageApi#heal}）；</li>
- *   <li>同一目标 10 tick 一下（每秒两下），打完不留无敌帧；</li>
- *   <li>高 1 格，半径不变；</li>
- *   <li>可以先"预警"一段时间再生效（{@link #setWaitTime}，默认 0）：预警期间不作用，粒子稀疏；</li>
+ *   <li>同一目标按 {@link #getHitInterval()} 的间隔作用，打完不留无敌帧；</li>
+ *   <li>高度见 {@link #getHeight()}，半径不变；</li>
+ *   <li>可以先"预警"一段时间再生效（{@link #setWaitTime}，默认不预警）：预警期间不作用，粒子稀疏；</li>
  *   <li>开始生效那一刻调 {@link #onActivate()}，之后每 tick 调 {@link #onActiveTick()}（已生效多久见 {@link #activeTicks()}）；</li>
  *   <li>持续时间到了调 {@link #onExpire()} 后消失，想提前结束调 {@link #finish()}；</li>
  *   <li>客户端每 tick 在圆盘上随机冒 {@link #getParticle()}（默认女巫的紫色粒子），多少按面积和 {@link #particleDensity()} 算。没有模型，
@@ -119,7 +119,7 @@ public abstract class SpellAoe extends Entity implements TraceableEntity {
         return 1.0F;
     }
 
-    /** 半径每 tick 变化多少（扩散为正、收缩为负）；缩到 0.5 格以下就提前结束。 */
+    /** 半径每 tick 变化多少（扩散为正、收缩为负）；缩得太小就提前结束。 */
     protected float getRadiusPerTick() {
         return 0.0F;
     }

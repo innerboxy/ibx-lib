@@ -25,8 +25,8 @@ public final class IbxRangedWeaponStats {
      * @param rangedDamage          远程伤害
      * @param drawTime              满蓄 / 装填秒数；不大于 0 表示用武器类型的基准值
      * @param arrowVelocity         发射初速度；不大于 0 表示用武器类型的基准值
-     * @param baselineDrawTime      武器类型的基准秒数（弓 1.0，弩 1.25）
-     * @param baselineArrowVelocity 武器类型的基准初速度（弓 3.0，弩 3.15）
+     * @param baselineDrawTime      武器类型的基准秒数
+     * @param baselineArrowVelocity 武器类型的基准初速度
      */
     public IbxRangedWeaponStats(float rangedDamage, float drawTime, float arrowVelocity,
                              float baselineDrawTime, float baselineArrowVelocity) {

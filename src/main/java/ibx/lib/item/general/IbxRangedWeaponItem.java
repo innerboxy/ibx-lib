@@ -13,9 +13,8 @@ import java.util.function.Consumer;
  * 共享的部分走本接口 + {@link ibx.lib.api.RangedWeaponApi}。
  * 实现者自动进 {@code #c:tools}、{@code #c:tools/ranged_weapon}（见 {@link ibx.lib.registry.AutoItemTags}）。
  *
- * <p>注意与原版的 {@link net.minecraft.world.item.ProjectileWeaponItem} 区分：那是原版远程武器的
- * <b>抽象基类</b>（弓弩都继承它）；本接口是本模组自己的<b>标记 + 数值入口</b>，
- * 名字里的 Item 只表示"实现者是物品"。原版与 NeoForge 都没有叫 IbxRangedWeaponItem 的类，不会撞名。</p>
+ * <p>注意和原版的 {@link net.minecraft.world.item.ProjectileWeaponItem} 区分：那是原版远程武器的
+ * <b>抽象基类</b>（弓弩都继承它）；本接口是本模组自己的<b>标记 + 数值入口</b>。</p>
  */
 public interface IbxRangedWeaponItem {
     /** 自动射击提示行的语言键（"自动发射"）。 */

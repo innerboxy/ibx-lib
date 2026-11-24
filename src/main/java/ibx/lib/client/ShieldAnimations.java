@@ -43,7 +43,7 @@ public final class ShieldAnimations {
 
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath(IbxLib.MODID, "shield");
     private static final Identifier REST = Identifier.fromNamespaceAndPath(IbxLib.MODID, "cast_rest");
-    /** 图层优先级：盖过施法动作（1000）和 Better Combat 的站姿（1~4），让给 BC 的攻击动作（2000）。 */
+    /** 图层优先级：盖过施法动作和 Better Combat 的站姿（1~4），让给 BC 的攻击动作（2000）。 */
     private static final int PRIORITY = 1005;
     private static final int BASH_FADE_IN_TICKS = 2, GUARD_FADE_IN_TICKS = 3, FADE_OUT_TICKS = 4;
 

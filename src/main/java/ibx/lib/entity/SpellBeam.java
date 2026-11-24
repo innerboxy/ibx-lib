@@ -38,11 +38,9 @@ import java.util.List;
  * 只写自己不一样的部分。和 {@link SpellProjectile}、{@link SpellAoe} 是兄弟：一个飞、一个留在原地、一个跟着施法者转；
  * 伤害都来自施法瞬间存下的快照。
  *
- * <p><b>几何</b>：起点在施法者的胸口（身体中线上、离脚 {@value #CHEST_HEIGHT} 倍身高处，玩家约 1.17 格；实现了 {@link SpellOrigin} 的
- * 施法者从它给的点出发。弹射物是从下巴出发的，射线更低一点），第一人称里射线从屏幕下方射出、不挡准星。方向对准准星指着的地方
- * （起点不在眼睛上，顺着视线平行射会打不到准星），生物有攻击目标时对准目标身体正中（{@link #direction}）。
- * 最远 {@link #getRange()} 格；撞到方块停在方块上（{@link #stopsAtBlocks()}）；不穿透时（{@link #isPiercing()} 为 false，默认）
- * 停在第一个能作用的生物上，不能作用的（施法者自己、友伤保护下的友方）直接穿过去，和弹射物一样。
+ * <p><b>几何</b>：起点在施法者胸口（{@link #origin}；实现了 {@link SpellOrigin} 的从它给的点出发），第一人称里从屏幕下方射出、不挡准星。
+ * 方向对准准星指着的地方，生物有攻击目标时对准目标身体正中（{@link #direction}）。最远 {@link #getRange()} 格，撞到方块停下
+ * （{@link #stopsAtBlocks()}）；不穿透时（{@link #isPiercing()}）停在第一个能作用的生物上，不能作用的直接穿过去。
  * 粗细 {@link #getWidth()}：判定时把目标碰撞箱按半宽撑开再和射线求交。</p>
  *
  * <p><b>多久打一下</b>：同 {@link SpellAoe}，每 tick 找线上的目标，同一目标两次作用至少隔 {@link #getHitInterval()} tick
@@ -171,7 +169,7 @@ public abstract class SpellBeam extends Entity implements TraceableEntity {
 
     /**
      * 起点：实现了 {@link SpellOrigin} 的施法者用它给的点；否则是胸口——身体中线上、离脚 {@value #CHEST_HEIGHT} 倍身高处
-     * （玩家约 1.17 格，随蹲下、游泳的身高变化）。想从手上发出就在这里偏移。
+     * （随蹲下、游泳的身高变化）。想从手上发出就在这里偏移。
      */
     protected Vec3 origin(LivingEntity owner, float partialTick) {
         if (owner instanceof SpellOrigin custom) {

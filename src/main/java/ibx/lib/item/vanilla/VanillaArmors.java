@@ -18,9 +18,9 @@ import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
  * 原版盔甲套装的属性调整：给几套原版盔甲加上 / 换成法术抗性（{@link AttributeRegistry#SPELL_RESISTANCE}）。
  *
  * <ul>
- *   <li>下界合金：护甲、韧性、击退抗性不变，再加等同于各件护甲值的法术抗性（头 3、胸 8、腿 6、脚 3）。</li>
- *   <li>金：护甲换成钻石套装护甲值的法术抗性（头 3、胸 8、腿 6、脚 3），自己不再有护甲。</li>
- *   <li>铜：护甲换成等量的法术抗性（头 2、胸 4、腿 3、脚 1），自己不再有护甲。</li>
+ *   <li>下界合金：护甲、韧性、击退抗性不变，再加等同于各件护甲值的法术抗性。</li>
+ *   <li>金：护甲换成钻石套装护甲值的法术抗性，自己不再有护甲。</li>
+ *   <li>铜：护甲换成等量的法术抗性，自己不再有护甲。</li>
  * </ul>
  *
  * <p>做法同 {@link ibx.lib.item.vanilla.VanillaRangedWeapons}：在 {@code ModifyDefaultComponentsEvent} 里把修饰符烤进

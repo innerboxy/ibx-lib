@@ -52,26 +52,26 @@ import java.util.Locale;
 public final class IbxHud {
     private IbxHud() {}
 
-    static final int BAR_W = 89;     // 条：描边 1 + 钢框 2 + 黑缝 1 + 槽 + 黑缝 1 + 钢框 2 + 描边 1
+    static final int BAR_W = 89;     // 条：描边 + 钢框 + 黑缝 + 槽 + 黑缝 + 钢框 + 描边
     static final int BAR_H = 15;
     private static final int TRACK_X = 4;
     private static final int TRACK_Y = 4;
     private static final int TRACK_W = 81;
     private static final int TRACK_H = 7;
     private static final int GEM_RISE = 3;          // 蓝条的宝石高出条顶的像素
-    // 生命条、饥饿条：2 倍精度贴图（180×26）画成 90×13；生命条底板在左，饥饿条镜像、底板在右
+    // 生命条、饥饿条：2 倍精度贴图画成一半大小；生命条底板在左，饥饿条镜像、底板在右
     private static final int PLATE_W = 90;
     private static final int PLATE_H = 13;
-    private static final int PLATE_TRACK_Y = 3;     // 槽 7 高
-    private static final int HEALTH_TRACK_X = 19;   // 生命条的槽：19 ~ 87
+    private static final int PLATE_TRACK_Y = 3;
+    private static final int HEALTH_TRACK_X = 19;   // 生命条的槽
     private static final int HEALTH_TRACK_W = 68;
-    private static final int HUNGER_X = 3;          // 饥饿条左块饥饿 3 ~ 36、右块饱和 38 ~ 71，中间 2 像素隔断
+    private static final int HUNGER_X = 3;          // 饥饿条左块饥饿、右块饱和，中间有隔断
     private static final int HUNGER_W = 33;
     private static final int SATURATION_X = 38;
     private static final int SATURATION_W = 33;
-    private static final int MOUNT_TRACK_X = 3;     // 坐骑条的槽：3 ~ 71（底板在右，同饥饿条）
+    private static final int MOUNT_TRACK_X = 3;     // 坐骑条的槽（底板在右，同饥饿条）
     private static final int MOUNT_TRACK_W = 68;
-    private static final int AIR_X = 14;            // 氧气圈从底板右缘（14）往右按比例截到 88，右端两列满了才画
+    private static final int AIR_X = 14;            // 氧气圈从底板右缘往右按比例截取，右端那几列满了才画
     private static final int AIR_W = 74;
     private static final int DROWN_FLASH_TICKS = 4; // 氧气耗尽时外框红 / 原色各停几 tick
     private static final int SPELL_SLOT = 22;       // 当前法术框（原版副手栏的格子）的边长
@@ -440,7 +440,7 @@ public final class IbxHud {
 
     /**
      * 按原版的堆叠规则摆在生命条 / 饥饿条（坐骑条）上方：原版每行 9 高、顶在 {@code H - leftHeight}，画完加 10。
-     * 条 15 高，底边和一行 9 高的底边齐平（顶比一行高 6），画完让出条高 + 1（蓝条再加宝石的 3）。
+     * 条的底边和一行 9 高的底边齐平，画完让出条高 + 1（蓝条再加宝石高出的那段）。
      */
     private static void renderBars(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -473,7 +473,7 @@ public final class IbxHud {
             alpha = 1.0F;
             manaLastNotFull = ticks;
         } else {
-            // 回满后停 3 秒再淡出
+            // 回满后停一会儿再淡出
             float since = ticks - manaLastNotFull + partial;
             alpha = since < MANA_HOLD_TICKS ? 1.0F : 1.0F - (since - MANA_HOLD_TICKS) / MANA_FADE_TICKS;
         }
@@ -581,7 +581,7 @@ public final class IbxHud {
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, width, height);
     }
 
-    /** 居中的黑描边字；比 {@code maxWidth} 宽时换 0.5 倍字号。 */
+    /** 居中的黑描边字；比 {@code maxWidth} 宽时换小一号字。 */
     private static void centeredOutlined(GuiGraphicsExtractor graphics, Font font, String text, float centerX, int y, int color, int maxWidth) {
         int width = font.width(text);
         int outline = color & 0xFF000000;

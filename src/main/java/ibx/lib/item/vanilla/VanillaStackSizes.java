@@ -7,7 +7,7 @@ import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.event.ModifyDefaultComponentsEvent;
 
 /**
- * 原版堆叠上限的调整：原版里一组只能叠 16 个的物品改成 64 个（成书 Written Book 除外）。
+ * 原版堆叠上限的调整：原版里一组只能叠 16 个的物品改成 {@link #STACK_SIZE} 个（成书 Written Book 除外）。
  *
  * <p>做法同 {@link VanillaArmors}：在 {@code ModifyDefaultComponentsEvent} 里改物品的默认组件（{@code max_stack_size}），
  * 已有存档里的物品也跟着变；按物品栈覆盖的组件仍然优先。只认下面列出的原版物品本身，别的模组的物品不碰。
@@ -19,7 +19,7 @@ public final class VanillaStackSizes {
     /** 改成的堆叠上限。 */
     public static final int STACK_SIZE = 64;
 
-    /** 原版里堆叠上限 16、改成 64 的物品。 */
+    /** 原版里堆叠上限 16、要调大的物品。 */
     private static final Item[] ITEMS = {
             // 告示牌 Sign
             Items.OAK_SIGN, Items.SPRUCE_SIGN, Items.BIRCH_SIGN, Items.JUNGLE_SIGN, Items.ACACIA_SIGN, Items.CHERRY_SIGN,

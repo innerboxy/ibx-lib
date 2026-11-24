@@ -33,14 +33,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * 接管原版三叉戟的投掷：行为与 {@link IbxTridentItem} 一致，数值见 {@link VanillaRangedWeapons#TRIDENT_RANGED_DAMAGE}。
+ * 接管原版三叉戟的投掷：行为和 {@link IbxTridentItem} 一致，数值见 {@link VanillaRangedWeapons#TRIDENT_RANGED_DAMAGE}。
  *
- * <p>原版 {@code releaseUsing} 出手前先把戟从手里分出去，之后主手的远程伤害修饰符就读不到了，伤害快照没有合适的插入点，
- * 所以同 {@code BowItemMixin} 整段接管：方法头判断是被接管的原版三叉戟就改走 {@link #ibx_lib$releaseUsing} 并取消原方法。
- * <b>那段代码是 {@link IbxTridentItem#releaseUsing} 的复刻</b>（只是掷出去的是原版的 {@link ThrownTrident}），改一边要同步另一边。
- * 记下的伤害写在戟的 {@code ammo_ranged_damage} 附加数据上，打中时由 {@code ThrownTridentMixin} 接着算。</p>
+ * <p>原版 {@code releaseUsing} 出手前先把戟从手里分出去，之后主手的远程伤害修饰符就读不到了，所以同 {@code BowItemMixin} 整段接管：
+ * 被接管的原版三叉戟改走 {@link #ibx_lib$releaseUsing} 并取消原方法。
+ * <b>那段代码是 {@link IbxTridentItem#releaseUsing} 的复刻</b>（掷出去的是原版 {@link ThrownTrident}），改一边要同步另一边。
+ * 伤害记在戟的 {@code ammo_ranged_damage} 附加数据上，打中时由 {@code ThrownTridentMixin} 接着算。</p>
  *
- * <p>本类继承 {@link Item}（原版三叉戟的父类），这样才能直接用 {@code this} 当物品调统计、取使用时长。</p>
+ * <p>继承 {@link Item}（原版三叉戟的父类），才能直接用 {@code this} 当物品调统计、取使用时长。</p>
  */
 @Mixin(TridentItem.class)
 public abstract class TridentItemMixin extends Item {

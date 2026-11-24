@@ -16,17 +16,17 @@ public final class UiPalette {
 
     // ---------------------------------------------------------------- 文字
 
-    /** 标题：法术名、面板标题（烛光）。 */
+    /** 标题：法术名、面板标题。 */
     public static final int TITLE = 0xFFFFD58A;
-    /** 正文（奶油）。 */
+    /** 正文。 */
     public static final int BODY = 0xFFEBD9B4;
-    /** 次要字：描述、冷却这类说明（旧木）。 */
+    /** 次要字：描述、冷却这类说明。 */
     public static final int MUTED = 0xFFA88A68;
     /** 数值：伤害这类要一眼看到的数字。 */
     public static final int VALUE = 0xFFFFF4DC;
-    /** 强调（琥珀）。 */
+    /** 强调。 */
     public static final int ACCENT = 0xFFFFB347;
-    /** 按键：说明框里的「[Shift]」这类按键名（浅烛光）。 */
+    /** 按键：说明框里的「[Shift]」这类按键名。 */
     public static final int KEY = 0xFFFFE38A;
 
     // ---------------------------------------------------------------- 语义色
@@ -49,7 +49,7 @@ public final class UiPalette {
 
     // ---------------------------------------------------------------- 面板、说明框
 
-    /** 面板底（胡桃木，半透明）、亮边、暗边、描边。 */
+    /** 面板底（半透明）、亮边、暗边、描边。 */
     public static final int PANEL = 0xF02B1D14;
     public static final int PANEL_LIGHT = 0xFF4A3222;
     public static final int PANEL_DARK = 0xFF120B07;
@@ -76,7 +76,7 @@ public final class UiPalette {
     public static final int WHEEL_BEVEL_LIGHT = 0xFF6E4B30;
     /** 格子底（半透明）。 */
     public static final int WHEEL_FILL = 0xC82B1D14;
-    /** 指着 / 选中那一格的三圈：浅、中、深（琥珀）。 */
+    /** 指着 / 选中那一格的三圈：浅、中、深。 */
     public static final int WHEEL_SELECT_LIGHT = 0xFFFFE0A0;
     public static final int WHEEL_SELECT_MID = 0xFFFFB347;
     public static final int WHEEL_SELECT_DARK = 0xFFB86E1E;

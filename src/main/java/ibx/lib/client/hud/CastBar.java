@@ -110,7 +110,7 @@ public final class CastBar {
         return () -> (int) (ManaApi.getMana(player) / cost) * interval + interval - ctx.elapsed() % interval;
     }
 
-    /** 施法结束：条停在结束时的进度、换成结果的颜色，约半秒后淡出。没在施法时忽略。 */
+    /** 施法结束：条停在结束时的进度、换成结果的颜色，停一会儿后淡出。没在施法时忽略。 */
     private static void end(CastEndReason result) {
         if (kind == null) {
             return;

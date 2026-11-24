@@ -54,9 +54,9 @@ import java.util.List;
  * 圆心附近一小块不算指着任何格子（框停在当前选中上），指着那里松开、点击都不改。
  *
  * <ul>
- *   <li>不开界面：放出鼠标指针、视角停住，WASD 照常走（同铁魔法）。打开期间鼠标按键和滚轮都被吃掉，不会误攻击、误切快捷栏；
+ *   <li>不开界面：放出鼠标指针、视角停住，WASD 照常走。打开期间鼠标按键和滚轮都被吃掉，不会误攻击、误切快捷栏；
  *       轮盘键自己绑在鼠标键上时放行。</li>
- *   <li>样子见 {@link WheelShape}：几个法术就把圆分成几个扇形，不足 3 个按 3 格画，多出的格子空着、点不了。
+ *   <li>样子见 {@link WheelShape}：几个法术就把圆分成几个扇形，格数太少时按最少格数画，多出的格子空着、点不了。
  *       指着的那一格画选中框；没指着任何格子时框在当前选中的法术上。配色见 {@link ibx.lib.client.UiPalette}。</li>
  *   <li>轮盘上方写名字，右边是木色样式的说明框（描述、{@link Spell#getTooltip}、耗蓝 / 冷却 / 读条）。</li>
  * </ul>
@@ -75,7 +75,7 @@ public final class SpellWheel {
     private static final int NAME_GAP = 12;          // 名字底到轮盘顶
     private static final int TOOLTIP_GAP = 10;       // 说明框到轮盘边
     private static final int DESCRIPTION_WIDTH = 160;
-    /** 中心这一块（半径的四分之一，至少 8 像素）不算指着任何格子：打开时鼠标在正中，不动就松开轮盘键不会误选。 */
+    /** 中心这一块不算指着任何格子（大小按半径比例，这里是下限）：打开时鼠标在正中，不动就松开轮盘键不会误选。 */
     private static final int DEAD_ZONE_MIN = 8;
 
     private static boolean open;

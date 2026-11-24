@@ -55,24 +55,21 @@ public final class TagRegistry {
             Identifier.fromNamespaceAndPath(IbxLib.MODID, "can_cast_spell"));
 
     /**
-     * 能附原版弓的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/bow}、{@code enchantable/durability}，
-     * 所以能附力量、冲击、火矢、无限、耐久、经验修补、消失诅咒。
+     * 能附原版弓的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/bow}、{@code enchantable/durability}。
      * data 里放了原版的弓；所有 {@link ibx.lib.item.IbxBowItem} 自动在里面（{@link AutoItemTags}），别的物品由所在模组的 data 往里加。
      */
     public static final TagKey<Item> ENCHANTABLE_BOW = TagKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath(IbxLib.MODID, "enchantable/bow"));
 
     /**
-     * 能附原版弩的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/crossbow}、{@code enchantable/durability}，
-     * 所以能附多重射击、穿透、快速装填、耐久、经验修补、消失诅咒。
+     * 能附原版弩的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/crossbow}、{@code enchantable/durability}。
      * data 里放了原版的弩；所有 {@link ibx.lib.item.IbxCrossbowItem} 自动在里面（{@link AutoItemTags}），别的物品由所在模组的 data 往里加。
      */
     public static final TagKey<Item> ENCHANTABLE_CROSSBOW = TagKey.create(Registries.ITEM,
             Identifier.fromNamespaceAndPath(IbxLib.MODID, "enchantable/crossbow"));
 
     /**
-     * 能附原版盾牌的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/durability}，
-     * 所以能附耐久、经验修补、消失诅咒（原版盾牌没有专属附魔）。
+     * 能附原版盾牌的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/durability}（原版盾牌没有专属附魔）。
      * data 里放了原版的盾牌；所有 {@link ibx.lib.item.general.IbxAbstractShieldItem} 自动在里面（{@link AutoItemTags}），别的物品由所在模组的 data 往里加。
      */
     public static final TagKey<Item> ENCHANTABLE_SHIELD = TagKey.create(Registries.ITEM,
@@ -80,8 +77,7 @@ public final class TagRegistry {
 
     /**
      * 能附原版斧的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/sharp_weapon}、
-     * {@code enchantable/mining}、{@code enchantable/mining_loot}、{@code enchantable/durability}，所以能附锋利、亡灵杀手、
-     * 节肢杀手、效率、时运、精准采集、耐久、经验修补、消失诅咒，又不用进 {@code #minecraft:axes}。
+     * {@code enchantable/mining}、{@code enchantable/mining_loot}、{@code enchantable/durability}，不用进 {@code #minecraft:axes}。
      * data 里放了 {@code #minecraft:axes}；所有 {@link ibx.lib.item.IbxAxeItem}（含双刃斧）自动在里面（{@link AutoItemTags}），
      * 别的物品由所在模组的 data 往里加。
      */
@@ -94,8 +90,7 @@ public final class TagRegistry {
 
     /**
      * 能附原版矛的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/lunge}、
-     * {@code enchantable/melee_weapon}、{@code enchantable/durability}，所以能附突进、锋利、亡灵杀手、节肢杀手、
-     * 击退、抢夺、火焰附加、耐久、经验修补、消失诅咒，又不用进 {@code #minecraft:spears}。
+     * {@code enchantable/melee_weapon}、{@code enchantable/durability}，不用进 {@code #minecraft:spears}。
      * data 里放了 {@code #minecraft:spears}；所有 {@link ibx.lib.item.IbxSpearItem} 自动在里面（{@link AutoItemTags}），别的物品由所在模组的 data 往里加。
      */
     public static final TagKey<Item> ENCHANTABLE_SPEAR = TagKey.create(Registries.ITEM,
@@ -103,7 +98,7 @@ public final class TagRegistry {
 
     /**
      * 能附原版三叉戟的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/trident}、
-     * {@code enchantable/durability}，所以能附忠诚、激流、引雷、穿刺、耐久、经验修补、消失诅咒。
+     * {@code enchantable/durability}。
      * data 里放了原版的三叉戟；所有 {@link ibx.lib.item.IbxTridentItem} 自动在里面（{@link AutoItemTags}），别的物品由所在模组的 data 往里加。
      */
     public static final TagKey<Item> ENCHANTABLE_TRIDENT = TagKey.create(Registries.ITEM,
@@ -111,8 +106,7 @@ public final class TagRegistry {
 
     /**
      * 能附原版剑的附魔的物品：本模组的 data 把它加进了原版的 {@code #minecraft:enchantable/sweeping}、
-     * {@code enchantable/melee_weapon}、{@code enchantable/durability}，所以能附横扫之刃、锋利、亡灵杀手、节肢杀手、
-     * 击退、抢夺、火焰附加、耐久、经验修补、消失诅咒，又不用进 {@code #minecraft:swords}。
+     * {@code enchantable/melee_weapon}、{@code enchantable/durability}，不用进 {@code #minecraft:swords}。
      * data 里放了 {@code #minecraft:swords}；所有 {@link ibx.lib.item.IbxSwordItem} 自动在里面（{@link AutoItemTags}），别的物品由所在模组的 data 往里加。
      */
     public static final TagKey<Item> ENCHANTABLE_SWORD = TagKey.create(Registries.ITEM,
@@ -140,8 +134,7 @@ public final class TagRegistry {
             Identifier.fromNamespaceAndPath(IbxLib.MODID, "enchantable/scythe"));
 
     /*
-     * 战锤、拳套能附的附魔同剑、但没有横扫之刃：本模组的 data 把下面两个标签各自加进了原版的 melee_weapon、durability（不进 sweeping），
-     * 所以能附锋利、亡灵杀手、节肢杀手、击退、抢夺、火焰附加、耐久、经验修补、消失诅咒。
+     * 战锤、拳套能附的附魔同剑、但没有横扫之刃：本模组的 data 把下面两个标签各自加进了原版的 melee_weapon、durability（不进 sweeping）。
      * 对应的类自动在里面（AutoItemTags），别的物品由所在模组的 data 往里加。
      */
 
@@ -154,7 +147,7 @@ public final class TagRegistry {
             Identifier.fromNamespaceAndPath(IbxLib.MODID, "enchantable/fist"));
 
     /*
-     * 法典、法杖没有原版对应物；本模组的 data 只把下面两个标签加进了原版的 durability，所以能附耐久、经验修补、消失诅咒；
+     * 法典、法杖没有原版对应物；本模组的 data 只把下面两个标签加进了原版的 durability；
      * 对应的类自动在里面（AutoItemTags），别的物品由所在模组的 data 往里加。
      */
 

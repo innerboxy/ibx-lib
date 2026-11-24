@@ -42,10 +42,10 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <table>
  *   <tr><th>图标</th><th>贴图</th><th>画多大</th></tr>
- *   <tr><td>属性</td><td>gui 图集 {@code hud/icon/<属性路径>}（同属性面板，9×9）</td><td>原尺寸 9×9</td></tr>
- *   <tr><td>药水效果</td><td>gui 图集 {@code mob_effect/<效果路径>}（原版效果图标，18×18）</td><td>缩一半 9×9</td></tr>
- *   <tr><td>法术</td><td>gui 图集 {@code spell/<法术路径>}（法术图标 16×16，lib 的 {@code atlases/gui.json} 把 {@code textures/spell} 加进 gui 图集）</td><td>缩一半 8×8</td></tr>
- *   <tr><td>物品</td><td>items 图集 {@code item/<物品路径>}，没有再找 blocks 图集 {@code block/<物品路径>}</td><td>缩一半 8×8</td></tr>
+ *   <tr><td>属性</td><td>gui 图集 {@code hud/icon/<属性路径>}（同属性面板，9×9）</td><td>原尺寸</td></tr>
+ *   <tr><td>药水效果</td><td>gui 图集 {@code mob_effect/<效果路径>}（原版效果图标，18×18）</td><td>缩一半</td></tr>
+ *   <tr><td>法术</td><td>gui 图集 {@code spell/<法术路径>}（法术图标 16×16，lib 的 {@code atlases/gui.json} 把 {@code textures/spell} 加进 gui 图集）</td><td>缩一半</td></tr>
+ *   <tr><td>物品</td><td>items 图集 {@code item/<物品路径>}，没有再找 blocks 图集 {@code block/<物品路径>}</td><td>缩一半</td></tr>
  * </table>
  *
  * <p>原版嵌贴图一律画 8×8、紧挨着下一个字；上面这几类路径（{@code hud/icon/}、{@code mob_effect/}、{@code spell/}、{@code item/}、

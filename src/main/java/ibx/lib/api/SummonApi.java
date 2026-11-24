@@ -46,7 +46,7 @@ import java.util.function.Predicate;
  * 召唤物框架的入口（只在服务端生效）。
  *
  * <ul>
- *   <li><b>名额</b>：主人的属性「召唤物上限」{@code ibx_lib:max_summons}（默认 1）是总名额，每只召唤物占几个由召唤时给定
+ *   <li><b>名额</b>：主人的属性「召唤物上限」{@code ibx_lib:max_summons} 是总名额，每只召唤物占几个由召唤时给定
  *       （召唤法术的 {@code summonCost}）。名额不够时最早召唤的先消散；单只就超过上限时召不出（{@link #summon} 返回 false）。
  *       上限变小（脱下加上限的装备、效果到期……）而已用名额超出时，超出持续 {@link #OVER_CAPACITY_GRACE_TICKS} tick 后多出来的也从最早召唤的开始消散
  *       （{@link #trimToCapacity}）；这段时间里上限回来了就不消散。</li>
@@ -54,7 +54,7 @@ import java.util.function.Predicate;
  *   <li><b>强度</b>：召唤时由法术按施法者属性算好，用 {@link #setStat} 写成召唤物自己的属性，之后主人换装备不影响。</li>
  *   <li><b>友伤</b>：召唤物打不到主人和同一主人的其他召唤物，主人也打不到自己的召唤物；玩家主人的召唤物算作主人本人，按玩家打玩家判断（关了 PvP、队友且关了友伤时打不到），两个方向都管；法术友伤按
  *       {@code OwnableEntity#getRootOwner}（召唤物实现 {@link Summoned}）自动覆盖。</li>
- *   <li><b>标记目标</b>：主人打中谁就标记谁，召唤物优先打它（目标 {@code SummonMarkedTargetGoal}）；最近一次打中后 10 秒有效。</li>
+ *   <li><b>标记目标</b>：主人打中谁就标记谁，召唤物优先打它（目标 {@code SummonMarkedTargetGoal}）；最近一次打中后 {@link #MARK_TICKS} tick 内有效。</li>
  *   <li><b>击杀归属</b>：主人是玩家时，召唤物打死的生物算主人杀的（经验、玩家击杀掉落、统计）。</li>
  *   <li><b>换主人</b>：{@link #transferOwner} 把召唤物转给别人（策反），占新主人的名额，名额不够就转不了。</li>
  * </ul>
@@ -66,10 +66,10 @@ public final class SummonApi {
     /** 召唤物身板快照修饰符的 id（{@link #setStat}）。 */
     public static final Identifier SNAPSHOT_MODIFIER_ID = Identifier.fromNamespaceAndPath(IbxLib.MODID, "summon_snapshot");
 
-    /** 标记目标管多久（tick）：主人最近一次打中它之后 10 秒内有效，过了召唤物就不再追着它打。 */
+    /** 标记目标管多久（tick），从主人最近一次打中它算起；过了召唤物就不再追着它打。 */
     public static final int MARK_TICKS = 200;
 
-    /** 上限变小后已用名额超出时，宽限多久（tick）才把多出来的送走：2 秒，切一下武器、换一件装备不至于马上丢召唤物。 */
+    /** 上限变小后已用名额超出时，宽限多久（tick）才把多出来的送走，切一下武器、换件装备不至于马上丢召唤物。 */
     public static final int OVER_CAPACITY_GRACE_TICKS = 40;
 
     /** 名单里的召唤物连续找不到多久（tick）才划掉：区块刚卸载 / 刚加载时先等一等。 */
@@ -464,7 +464,7 @@ public final class SummonApi {
         return pos != null ? pos : center;
     }
 
-    /** 以 {@code facing} 为中线、左右各 {@code halfSpread} 弧度的扇形里随机找 16 次，还要过 {@code accept}；都不行为 null。 */
+    /** 以 {@code facing} 为中线、左右各 {@code halfSpread} 弧度的扇形里随机找若干次，还要过 {@code accept}；都不行为 null。 */
     private static @Nullable Vec3 tryFindSpawnPos(Level level, Vec3 center, Mob summon, double minRadius, double maxRadius,
                                                   double facing, double halfSpread, Predicate<Vec3> accept) {
         for (int attempt = 0; attempt < 16; attempt++) {

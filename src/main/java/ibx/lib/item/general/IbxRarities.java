@@ -12,9 +12,9 @@ import java.util.function.UnaryOperator;
  * 本模组加的两档物品稀有度，接在原版四档（普通白、罕见黄、稀有青、史诗紫）后面：
  *
  * <ul>
- *   <li>传说 {@link #legendary()}：金色（{@link ChatFormatting#GOLD}，#FFAA00，偏橙，和罕见的柠檬黄 #FFFF55 分得开），
+ *   <li>传说 {@link #legendary()}：金色（{@link ChatFormatting#GOLD}，偏橙，和罕见的黄色分得开），
  *       id {@code ibx_lib:legendary}。</li>
- *   <li>神话 {@link #mythic()}：红色（{@link ChatFormatting#RED}，#FF5555），id {@code ibx_lib:mythic}。</li>
+ *   <li>神话 {@link #mythic()}：红色（{@link ChatFormatting#RED}），id {@code ibx_lib:mythic}。</li>
  * </ul>
  *
  * <p>用 NeoForge 的枚举扩展直接加进原版的 {@link Rarity}（{@code META-INF/enumextensions.json}），所以用法和原版稀有度一样：

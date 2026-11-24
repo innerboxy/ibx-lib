@@ -14,7 +14,7 @@ public final class SpellRegistry {
 
     private static final DeferredRegister<Spell> SPELLS = DeferredRegister.create(SpellRegistries.SPELL_KEY, IbxLib.MODID);
 
-    /** 解散召唤物 Dismiss Summons：瞬发、不耗蓝、冷却 1 秒；身上有召唤物时自动出现在法术列表里。 */
+    /** 解散召唤物 Dismiss Summons */
     public static final DeferredHolder<Spell, DismissSummonsSpell> DISMISS_SUMMONS = SPELLS.register("dismiss_summons",
             () -> new DismissSummonsSpell(Spell.props().cooldown(1.0F)));
 
