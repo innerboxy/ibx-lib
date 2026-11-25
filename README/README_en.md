@@ -73,7 +73,7 @@ See [Item tooltips](../TUTORIAL/TOOLTIP_en.md).
 | [Target selection](../TUTORIAL/TARGETING_en.md) | `TargetApi`, factions, targeting declarations, pick timing, casting indicators, using it in spells and items |
 | [Equipment base classes](../TUTORIAL/EQUIPMENT_en.md) | Base classes for melee, bows and crossbows, implements, shields, 3D armor and curios; `RangedWeaponApi`, `ShieldApi`; automatic item tags |
 | [Attributes](../TUTORIAL/ATTRIBUTE_en.md) | Attribute list, damage and healing order, `CriticalStrikeApi`, attribute types, the attribute panel |
-| [Visual effects](../TUTORIAL/EFFECT_en.md) | `GroundWarnings`, `BlockWave`, `CustomFire` |
+| [Visual effects](../TUTORIAL/EFFECT_en.md) | `GroundWarnings`, `BlockWave`, `CustomFire`, `GroundFinder` |
 | [Mob effects](../TUTORIAL/MOB_EFFECT_en.md) | Stackable, capped `addEffect`, `IbxEffectTarget`, interface injection setup, modifying vanilla poison |
 | [Creative sub-tabs](../TUTORIAL/CREATIVE_TAB_en.md) | `CreativeSubTabs`, grouping rules |
 | [Item tooltips](../TUTORIAL/TOOLTIP_en.md) | `ItemTooltips`, `TooltipLines`, Shift-folded details, colors |

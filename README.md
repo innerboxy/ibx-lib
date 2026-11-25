@@ -73,7 +73,7 @@
 | [目标选择](TUTORIAL/TARGETING.md) | `TargetApi`、阵营、瞄准方式、选取时机、读条提示、法术和物品里怎么用 |
 | [装备基类](TUTORIAL/EQUIPMENT.md) | 近战、弓弩、法器、盾牌、3D 盔甲、饰品的基类,`RangedWeaponApi`、`ShieldApi`,自动物品标签,套装效果 |
 | [属性](TUTORIAL/ATTRIBUTE.md) | 属性一览、伤害与治疗的结算顺序、`CriticalStrikeApi`、属性类型、属性面板 |
-| [特效](TUTORIAL/EFFECT.md) | `GroundWarnings`、`BlockWave`、`CustomFire` |
+| [特效](TUTORIAL/EFFECT.md) | `GroundWarnings`、`BlockWave`、`CustomFire`、`GroundFinder` |
 | [药水效果](TUTORIAL/MOB_EFFECT.md) | 可叠加、可设上限的 `addEffect`,`IbxEffectTarget`,接口注入配置,修改原版中毒 |
 | [创造栏子栏](TUTORIAL/CREATIVE_TAB.md) | `CreativeSubTabs`、分组规则 |
 | [物品说明](TUTORIAL/TOOLTIP.md) | `ItemTooltips`、`TooltipLines`、按住 Shift 展开、配色 |

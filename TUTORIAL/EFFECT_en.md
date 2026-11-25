@@ -20,6 +20,8 @@ Three purely visual effects with no gameplay resolution of their own, all in the
 - **Sent to nearby players**: ground warnings and block waves send a single packet to players within 64 blocks; the client computes and draws the rest at the same pace. Players who walk into range after the packet was sent don't see that instance.
 - **No registration needed**: all three ship with the lib; just call them.
 
+There's also a helper that comes in handy when placing effects, `GroundFinder`: finds standable ground near a point (see [5](#5-finding-ground)).
+
 ---
 
 ## 2. Ground warnings
@@ -114,3 +116,21 @@ CustomFire.ignite(target, Identifier.fromNamespaceAndPath("examplemod", "frost_f
 ```
 
 **First-person fire**: the lib replaces vanilla's two large sheets of fire in front of the camera with a fire border around the screen corners that fades in and out when you catch fire and when it goes out, for both vanilla and colored fire. Players can switch back to the vanilla sheets with the client config option `replaceFireOverlay` (see [Configuration](CONFIG_en.md)); colored fire is then drawn in the vanilla position with its own texture.
+
+---
+
+## 5. Finding ground
+
+**`GroundFinder`**: searches up and down around a point for a block you can stand on, to find where ground-hugging effects, fire walls or ground area damage should go. It only reads blocks and works on both sides.
+
+| Method | Description |
+| --- | --- |
+| `near(level, near, up, down)` | Searches from `up` blocks above `near` to `down` blocks below it for the first spot where "this block is empty and the block below can be stood on", and returns the point on the surface you'd stand on (same x and z as `near`); returns `null` if none is found (in mid-air, or buried in a wall). |
+
+- "Can be stood on" goes by collision shape: stairs and slabs return the height of their top surface, and things with no collision such as grass and flowers don't count as ground.
+
+```java
+// Spawn a pillar at the boss's feet: look for ground from 1 block up to 3 blocks down, or spawn it where it is if none is found
+Vec3 ground = GroundFinder.near(level, boss.position(), 1, 3);
+spawnPillar(level, ground != null ? ground : boss.position());
+```
