@@ -1,4 +1,5 @@
 {
+  "item.ibx_lib.geo_armor_proxy": "盔甲模型占位物品",
   "attribute.name.ibx_lib.ranged_damage": "远程伤害",
   "attribute.name.ibx_lib.draw_time": "拉弦时间(秒)",
   "attribute.name.ibx_lib.draw_speed": "拉弦速率",
@@ -144,7 +145,6 @@
   "ibx_lib.configuration.enableVanillaCritical": "保留原版跳劈暴击",
   "ibx_lib.configuration.hideEquipmentWhenInvisible": "隐身时连装备一起隐藏",
   "ibx_lib.configuration.takeOverVanillaRangedWeapons": "接管原版弓弩",
-  "ibx_lib.configuration.adjustVanillaArmors": "调整原版盔甲属性",
   "ibx_lib.configuration.raiseVanillaStackSizes": "原版物品堆叠到 64",
   "ibx_lib.configuration.vanillaHud": "使用原版 HUD",
   "ibx_lib.configuration.alwaysShowManaBar": "蓝条常驻",

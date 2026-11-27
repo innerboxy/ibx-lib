@@ -1,4 +1,5 @@
 {
+  "item.ibx_lib.geo_armor_proxy": "Armor Model Proxy",
   "attribute.name.ibx_lib.ranged_damage": "Ranged Damage",
   "attribute.name.ibx_lib.draw_time": "Draw Time(s)",
   "attribute.name.ibx_lib.draw_speed": "Draw Speed",
@@ -144,7 +145,6 @@
   "ibx_lib.configuration.enableVanillaCritical": "Keep Vanilla Jump Crits",
   "ibx_lib.configuration.hideEquipmentWhenInvisible": "Hide Equipment When Invisible",
   "ibx_lib.configuration.takeOverVanillaRangedWeapons": "Take Over Vanilla Bows and Crossbows",
-  "ibx_lib.configuration.adjustVanillaArmors": "Adjust Vanilla Armor Stats",
   "ibx_lib.configuration.raiseVanillaStackSizes": "Raise Vanilla Stack Sizes to 64",
   "ibx_lib.configuration.vanillaHud": "Use Vanilla HUD",
   "ibx_lib.configuration.alwaysShowManaBar": "Always Show Mana Bar",

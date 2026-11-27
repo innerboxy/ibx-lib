@@ -36,6 +36,11 @@ enumExtensions="META-INF/enumextensions.json"
     config="${mod_id}.jade.mixins.json"
     requiredMods=["jade"]
 
+# GeckoLib 联动：给已有的盔甲换 3D 模型（GeoArmorSwaps）时，在原版盔甲层接管换了模型的部位。只在装了 GeckoLib 时加载。
+[[mixins]]
+    config="${mod_id}.geckolib.mixins.json"
+    requiredMods=["geckolib"]
+
 [[dependencies."${mod_id}"]] #optional
     modId="neoforge" #mandatory
     type="required" #mandatory
@@ -51,7 +56,8 @@ enumExtensions="META-INF/enumextensions.json"
     side="BOTH"
 
 # GeckoLib 非强制依赖:只有 3D 法术弹射物(GeoSpellProjectile 和它的渲染器)、Geo 盔甲(IbxGeoArmorItem 和它的渲染器)用到,
-# 给注册这些东西的模组继承(那些模组自己强制要 GeckoLib)。lib 自己不会加载这几个类,没装 GeckoLib 照常加载。
+# 给注册这些东西的模组继承(那些模组自己强制要 GeckoLib)。装了时 lib 自己还会注册给已有盔甲换 3D 模型用的占位物品和两个 mixin;
+# 没装 GeckoLib 照常加载。
 [[dependencies."${mod_id}"]]
     modId="geckolib"
     type="optional"

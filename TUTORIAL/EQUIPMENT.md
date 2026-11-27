@@ -21,6 +21,7 @@
 | 普通盾(单手,只挡) | `ibx.lib.item.IbxShieldItem` | [6](#6-盾牌) |
 | 双手盾(能普通攻击和盾击) | `ibx.lib.item.IbxHeavyShieldItem` | [6](#6-盾牌) |
 | 3D 盔甲(穿上的样子由 GeckoLib 画) | `ibx.lib.item.IbxGeoArmorItem` | [7](#7-3d-盔甲) |
+| 给原版或别的模组的盔甲换 3D 模型 | `ibx.lib.client.GeoArmorSwaps` | [7](#给已有的盔甲换-3d-模型) |
 | 带法术抗性的盔甲材质 | `ibx.lib.item.general.IbxArmorMaterial` | [7](#盔甲材质) |
 | 给盔甲加材质以外的属性 | `ibx.lib.item.general.IbxArmorProperties` | [7](#盔甲的物品属性) |
 | 饰品(只能戴一个、常驻效果、不惹末影人、死了不掉……) | `ibx.lib.item.IbxCurioItem` | [8](#8-饰品) |
@@ -642,12 +643,11 @@ public static final DeferredItem<IbxCrossbowItem> ARBALEST = ITEMS.registerItem(
 
 ## 4. 原版物品的改动
 
-`ibx.lib.item.vanilla` 包里的四个类改了原版物品。前三个由启动配置 `config/ibx_lib-startup.toml` 控制;启动配置不同步,服务端和客户端要改成一致,改完重启才生效(见 [配置](CONFIG.md))。
+`ibx.lib.item.vanilla` 包里的三个类改了原版物品。前两个由启动配置 `config/ibx_lib-startup.toml` 控制;启动配置不同步,服务端和客户端要改成一致,改完重启才生效(见 [配置](CONFIG.md))。
 
 | 类 | 改了什么 | 开关 |
 | --- | --- | --- |
 | `VanillaRangedWeapons` | 原版弓、弩、三叉戟走本模组的远程系统 | `takeOverVanillaRangedWeapons`,默认 `true` |
-| `VanillaArmors` | 下界合金、金、铜盔甲的属性 | `adjustVanillaArmors`,默认 `true` |
 | `VanillaStackSizes` | 堆叠上限 16 的物品改成 64 | `raiseVanillaStackSizes`,默认 `true` |
 | `VanillaSpawnEggs` | 凋灵、末影龙刷怪蛋放进创造栏 | 无 |
 
@@ -674,16 +674,6 @@ public static final DeferredItem<IbxCrossbowItem> ARBALEST = ITEMS.registerItem(
 - **溺尸**掷出的原版三叉戟同样记下它的远程伤害(主手那把的 8 加上它身上的效果),不掷暴击,同骷髅射箭。
 - 发射器射出的、指令召出的戟没有记下的伤害,打中照原版 8。
 - 判断用 `VanillaRangedWeapons.isManagedTrident`。拿在主手时这 8 点会算进持有者的远程伤害属性,读这个属性的地方(比如按远程伤害算的法术)会吃到,同 `IbxTridentItem`。
-
-### 原版盔甲
-
-| 套装 | 护甲 | 法术抗性(头 / 胸 / 腿 / 脚) |
-| --- | --- | --- |
-| 下界合金 | 不变(韧性、击退抗性也不变) | 3 / 8 / 6 / 3,等于各件的护甲值 |
-| 金 | 去掉 | 3 / 8 / 6 / 3,钻石套装的护甲值 |
-| 铜 | 去掉 | 2 / 4 / 3 / 1,它原来的护甲值 |
-
-做法同弓弩:修饰符烤进默认组件,按物品栈覆盖的组件仍然优先。
 
 ### 堆叠上限
 
@@ -1109,7 +1099,7 @@ public static final DeferredItem<IbxGeoArmorItem> BONE_HELMET = ITEMS.registerIt
 | `build()` | 得到 `Item.Properties`,后面还可以接着设稀有度等。之后不要再调 `Properties#attributes`,会把上面加的全盖掉。 |
 
 - 加的修饰符 id 都同原版护甲的 `minecraft:armor.<部位>`(一个部位只穿得下一件,不会撞)。所以**一件上同一种属性只能有一条**:材质已经给的护甲、法术抗性、韧性、击退抗性不能再 `add`,重复了会在注册时抛异常。要调这几项就改材质。
-- 只要属性修饰符、不要 `Item.Properties` 时(比如在 `ModifyDefaultComponentsEvent` 里改已有物品),用 `IbxArmorProperties.modifiers(material, type)`(`material` 同样两种都收):同样的 `add`,另有 `remove(attribute)` 去掉材质给的某一种属性,`build()` 得到 `ItemAttributeModifiers`。本模组调整原版盔甲(见 [4](#4-原版物品的改动))走的就是它。
+- 只要属性修饰符、不要 `Item.Properties` 时(比如在 `ModifyDefaultComponentsEvent` 里改已有物品),用 `IbxArmorProperties.modifiers(material, type)`(`material` 同样两种都收):同样的 `add`,另有 `remove(attribute)` 去掉材质给的某一种属性,`build()` 得到 `ItemAttributeModifiers`。
 
 ### 资源文件
 
@@ -1127,8 +1117,10 @@ public static final DeferredItem<IbxGeoArmorItem> BONE_HELMET = ITEMS.registerIt
 | --- | --- |
 | 头盔 | `armorHead` |
 | 胸甲 | `armorBody`、`armorRightArm`、`armorLeftArm` |
-| 护腿 | `armorRightLeg`、`armorLeftLeg` |
+| 护腿 | `armorRightLeg`、`armorLeftLeg`、`armorWaist` |
 | 靴子 | `armorRightBoot`、`armorLeftBoot` |
+
+- **护腿的腰** `armorWaist`(`IbxGeoArmorRenderer.WAIST_BONE`)可以没有。GeckoLib 的盔甲模板里护腿只有两条腿,这根是本模组加的:护腿那件画它,跟着身体动(同原版护腿腰上那一圈),骨骼放在 `bipedBody` 下面、轴心同 `armorBody`。同时穿着胸甲时,腰的贴身层比胸甲的小一圈才不会抢面。
 
 - **物品栏图标**是普通的物品模型,和 3D 模型无关,照常写 `items/<物品名>.json` 和物品贴图。
 - **装备资源 id**:材质里的 `assetId` 仍然要填,但原版盔甲层不画这件盔甲,不用写对应的 `equipment/*.json`。盔甲纹饰走的是原版盔甲层,所以纹饰不会显示。
@@ -1162,6 +1154,59 @@ Player Animation Library 播第一人称动作(比如 Better Combat 的攻击)�
 - **怎么分**:整条链合起来和原版披风扬起一样多。最上面一段占六成,往下每一段再加两成,所以越靠下摆得越开;左右偏只加在最上面一段。
 - **只管玩家**:摆动量取自玩家身上的原版披风状态,算法同原版。盔甲架、僵尸这些穿上时不动,保持模型里的样子。
 - **哪个部位都行**:骨骼挂在哪个部位骨骼下面,就跟着那一件画;一般挂在 `armorBody` 下面,跟着胸甲。
+
+### 给已有的盔甲换 3D 模型
+
+`ibx.lib.client.GeoArmorSwaps`:不是 `IbxGeoArmorItem` 的盔甲(原版的、别的模组的)也能穿上时画成一套 3D 模型。物品本身不变,护甲值、图标、名字、耐久都照旧,换的只是穿在身上的样子;玩家、僵尸、盔甲架等所有人形生物身上都换。
+
+> 用它必须装 GeckoLib。没装时登记会被忽略(日志里提醒一次)。
+
+| 方法 | 说明 |
+| --- | --- |
+| `register(model, items...)` | 按物品:这几种盔甲的每一件穿上时都改画这个模型,没有自发光贴图。 |
+| `register(model, glow, items...)` | 同上,`glow` 为 `true` 时再叠一层自发光贴图。 |
+| `registerResolver(resolver)` | 按物品堆:登记一个判断,看穿着的这一件要不要换、换成什么。 |
+| `get(item)` | 按物品登记的模型(`Swap(model, glow)`);没登记返回 `null`。不管按物品堆的判断。 |
+| `resolve(stack)` | 这一件最后换成的模型:先问判断、再查按物品登记的;不换返回 `null`。 |
+
+只在客户端调,在客户端初始化时登记(比如 `FMLClientSetupEvent`)。同一件按物品登记了几次以最后一次为准。
+
+```java
+private static final Identifier LEATHER_MODEL = Identifier.fromNamespaceAndPath("examplemod", "leather_armor");
+
+private static void onClientSetup(FMLClientSetupEvent event) {
+    GeoArmorSwaps.register(LEATHER_MODEL, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
+}
+```
+
+**按物品堆判断**:判断(`GeoArmorSwaps.Resolver`)拿到穿着的那一件,返回三种结果之一:
+
+| 返回 | 意思 |
+| --- | --- |
+| `new Swap(model, glow)` | 这一件换成这个模型。 |
+| `GeoArmorSwaps.KEEP_ORIGINAL` | 这一件明确不换,照原样画;按物品登记的也不用。 |
+| `null` | 不表态,交给后面的判断和按物品登记的。 |
+
+```java
+GeoArmorSwaps.registerResolver(stack -> {
+    ArmorLook look = stack.get(ExampleComponents.ARMOR_LOOK);       // 物品上带的外观组件
+    if (look == null) {
+        return null;                                                  // 没带外观:不表态
+    }
+    return look.model() != null ? new GeoArmorSwaps.Swap(look.model(), look.glow()) : GeoArmorSwaps.KEEP_ORIGINAL;
+});
+```
+
+- **谁说了算**:先按登记顺序问每个判断,第一个返回非 `null` 的为准;都不表态再查按物品登记的。所以按物品堆的总是压过按物品的,比如物品上带的外观压过整套换模型。
+- **要快**:每次画盔甲都会问(每个部位、每一帧好几次),判断里只读读物品上的组件这类,别做遍历大表、读资源这种慢的事。
+- 判断返回的模型文件找不到时照原样画,不会再去查按物品登记的。
+
+- **模型和资源文件**同上面的 `IbxGeoArmorItem`:模型 id 对应的 geo、贴图、自发光贴图放在同样的位置,骨骼名同样按部位画(护腿的腰也一样)。一套的几件登记同一个模型。第一人称动作、会摆的披风也一样(画的是同一个渲染器)。
+- **原来的样子不画了**:染色、盔甲纹饰、附魔光效都没有。染过色的皮甲也是模型贴图的颜色。
+- **原来就是 GeckoLib 盔甲的**也能换,以登记的为准。
+- **模型文件找不到**(id 写错、资源没带上)时照原样画,日志里提醒一次。
+- **占位物品**:GeckoLib 的盔甲渲染器要一个 GeoItem 挂动画状态,原版盔甲不是,所以装了 GeckoLib 时本模组多注册一个物品 `ibx_lib:geo_armor_proxy` 顶上。玩家拿不到也用不上;服务端和客户端要么都装 GeckoLib、要么都不装,否则物品注册对不上进不了服。
+- 做法:在原版盔甲层(`HumanoidArmorLayer`)画每个部位的地方接管换了模型的部位,mixin 在 `ibx_lib.geckolib.mixins.json`,只在装了 GeckoLib 时加载。别的模组在同一处包了自己的画法时,本模组的优先级更低,它们先轮到。
 
 ### 可重写的部分
 
@@ -1347,7 +1392,7 @@ public class VampireFangItem extends IbxCurioItem {
 
 | 组件 | 谁设的 |
 | --- | --- |
-| `attribute_modifiers` | 所有基类(主手的数值);被接管的原版弓弩、原版三叉戟、调整过的原版盔甲是改默认组件。 |
+| `attribute_modifiers` | 所有基类(主手的数值);被接管的原版弓弩、原版三叉戟是改默认组件。 |
 | `tool`、`weapon` | 近战的种类类(同原版剑、斧、矛;战锤换了 `weapon`;`IbxTridentItem` 照原版三叉戟自己设)。 |
 | `kinetic_weapon`、`piercing_weapon`、`attack_range`、`swing_animation`、`minimum_attack_charge`、`damage_type` | `IbxSpearItem`(同原版矛)。 |
 | `use_effects`、`unbreakable` | `IbxMagicWeaponItem`(施法时的移速;耐久给负数时无法破坏)。 |

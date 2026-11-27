@@ -21,6 +21,7 @@ This mod provides a set of item base classes. Other mods use them directly or ex
 | A plain shield (one-handed, blocks only) | `ibx.lib.item.IbxShieldItem` | [6](#6-shields) |
 | A two-handed shield (normal attacks and shield bash) | `ibx.lib.item.IbxHeavyShieldItem` | [6](#6-shields) |
 | 3D armor (worn look drawn by GeckoLib) | `ibx.lib.item.IbxGeoArmorItem` | [7](#7-3d-armor) |
+| Give vanilla or other mods' armor a 3D model | `ibx.lib.client.GeoArmorSwaps` | [7](#giving-existing-armor-a-3d-model) |
 | Armor material with spell resistance | `ibx.lib.item.general.IbxArmorMaterial` | [7](#armor-material) |
 | Attributes beyond the material on an armor piece | `ibx.lib.item.general.IbxArmorProperties` | [7](#armor-item-properties) |
 | A curio (wear only one, permanent effects, enderman mask, kept on death...) | `ibx.lib.item.IbxCurioItem` | [8](#8-curios) |
@@ -642,12 +643,11 @@ This mod overrides three vanilla enchantment definitions under `data/minecraft/e
 
 ## 4. Changes to vanilla items
 
-Four classes in the `ibx.lib.item.vanilla` package change vanilla items. The first three are controlled by the startup config `config/ibx_lib-startup.toml`; the startup config is not synced, so server and client must be set the same, and changes need a restart (see [Configuration](CONFIG_en.md)).
+Three classes in the `ibx.lib.item.vanilla` package change vanilla items. The first two are controlled by the startup config `config/ibx_lib-startup.toml`; the startup config is not synced, so server and client must be set the same, and changes need a restart (see [Configuration](CONFIG_en.md)).
 
 | Class | What it changes | Switch |
 | --- | --- | --- |
 | `VanillaRangedWeapons` | The vanilla bow, crossbow and trident use this mod's ranged system | `takeOverVanillaRangedWeapons`, default `true` |
-| `VanillaArmors` | Attributes of netherite, golden and copper armor | `adjustVanillaArmors`, default `true` |
 | `VanillaStackSizes` | Items that stack to 16 are raised to 64 | `raiseVanillaStackSizes`, default `true` |
 | `VanillaSpawnEggs` | Wither and Ender Dragon spawn eggs are added to the creative tab | none |
 
@@ -674,16 +674,6 @@ Uses the same switch as the vanilla bow and crossbow, and only affects `minecraf
 - **Drowned** throwing a vanilla trident record their ranged damage the same way (8 from the one in the main hand plus their effects); they don't roll crits, same as skeletons shooting arrows.
 - Tridents fired from dispensers or summoned by commands have no recorded damage and deal the vanilla 8.
 - To test a stack, use `VanillaRangedWeapons.isManagedTrident`. While held in the main hand these 8 points count toward the holder's ranged damage attribute, so anything that reads that attribute (such as spells scaling with ranged damage) sees them, same as `IbxTridentItem`.
-
-### Vanilla armor
-
-| Set | Armor | Spell resistance (head / chest / legs / feet) |
-| --- | --- | --- |
-| Netherite | Unchanged (toughness and knockback resistance too) | 3 / 8 / 6 / 3, equal to each piece's armor value |
-| Golden | Removed | 3 / 8 / 6 / 3, the diamond set's armor values |
-| Copper | Removed | 2 / 4 / 3 / 1, its former armor values |
-
-Done the same way as the bow and crossbow: modifiers are baked into the default components, and components overridden per stack still win.
 
 ### Stack sizes
 
@@ -1109,7 +1099,7 @@ public static final DeferredItem<IbxGeoArmorItem> BONE_HELMET = ITEMS.registerIt
 | `build()` | Returns the `Item.Properties`; you can keep setting rarity and so on afterwards. Do not call `Properties#attributes` after it, or everything added above is overwritten. |
 
 - The added modifiers all use the vanilla armor id `minecraft:armor.<slot>` (a slot holds only one piece, so they never clash). That means **a piece can have only one modifier per attribute**: armor, spell resistance, toughness and knockback resistance already come from the material and cannot be `add`ed again; a duplicate throws at registration. To change them, change the material.
-- When you only need the attribute modifiers and not an `Item.Properties` (changing an existing item in `ModifyDefaultComponentsEvent`, for example), use `IbxArmorProperties.modifiers(material, type)` (`material` takes the same two kinds): the same `add`, plus `remove(attribute)` to drop one of the material's attributes, and `build()` returns an `ItemAttributeModifiers`. This mod's vanilla armor adjustments (see [4](#4-changes-to-vanilla-items)) go through it.
+- When you only need the attribute modifiers and not an `Item.Properties` (changing an existing item in `ModifyDefaultComponentsEvent`, for example), use `IbxArmorProperties.modifiers(material, type)` (`material` takes the same two kinds): the same `add`, plus `remove(attribute)` to drop one of the material's attributes, and `build()` returns an `ItemAttributeModifiers`.
 
 ### Resource files
 
@@ -1127,8 +1117,10 @@ Bone names follow GeckoLib's armor template; each piece draws only the bones of 
 | --- | --- |
 | Helmet | `armorHead` |
 | Chestplate | `armorBody`, `armorRightArm`, `armorLeftArm` |
-| Leggings | `armorRightLeg`, `armorLeftLeg` |
+| Leggings | `armorRightLeg`, `armorLeftLeg`, `armorWaist` |
 | Boots | `armorRightBoot`, `armorLeftBoot` |
+
+- **The leggings waist** `armorWaist` (`IbxGeoArmorRenderer.WAIST_BONE`) is optional. GeckoLib's armor template gives leggings only the two legs; this bone is added by this mod: it is drawn with the leggings and follows the body (like the band around the waist of vanilla leggings). Put it under `bipedBody` with the same pivot as `armorBody`. Make its fitted layer a little smaller than the chestplate's so the two don't z-fight when both are worn.
 
 - **The inventory icon** is an ordinary item model, unrelated to the 3D model; write `items/<item name>.json` and the item texture as usual.
 - **Equipment asset id**: the `assetId` in the material still has to be filled in, but the vanilla armor layer does not draw this armor, so no `equipment/*.json` is needed. Armor trims go through the vanilla armor layer, so trims are not shown.
@@ -1162,6 +1154,59 @@ Bones whose names start with `sway_` (`IbxGeoArmorRenderer.SWAY_PREFIX`) are tre
 - **How it is split**: the whole chain lifts as much as a vanilla cape does. The top segment takes 60% and each segment below adds another 20%, so the lower segments swing wider; the sideways lean is applied to the top segment only.
 - **Players only**: the sway values come from the player's vanilla cape state, using the vanilla formula. On armor stands, zombies and other mobs the cape stays as modeled.
 - **Any part**: the bones are drawn with whichever piece owns the part bone they hang under; usually that is `armorBody`, so the cape belongs to the chestplate.
+
+### Giving existing armor a 3D model
+
+`ibx.lib.client.GeoArmorSwaps`: armor that is not an `IbxGeoArmorItem` (vanilla armor, armor from other mods) can also be drawn as a 3D model when worn. The item itself does not change - armor value, icon, name and durability stay the same; only the worn look is replaced, on players, zombies, armor stands and every other humanoid.
+
+> GeckoLib is required. Without it, registrations are ignored (with one warning in the log).
+
+| Method | Description |
+| --- | --- |
+| `register(model, items...)` | By item: every stack of these armor items draws this model when worn, with no glow texture. |
+| `register(model, glow, items...)` | Same, with a glow texture on top when `glow` is `true`. |
+| `registerResolver(resolver)` | By stack: register a check that decides whether the worn stack is swapped, and to what. |
+| `get(item)` | The model registered for this item (`Swap(model, glow)`), or `null` if none. Ignores the per-stack checks. |
+| `resolve(stack)` | The model this stack finally swaps to: checks first, then the per-item registrations; `null` if it is not swapped. |
+
+Client only: register during client setup (for example in `FMLClientSetupEvent`). If an item is registered by item more than once, the last registration wins.
+
+```java
+private static final Identifier LEATHER_MODEL = Identifier.fromNamespaceAndPath("examplemod", "leather_armor");
+
+private static void onClientSetup(FMLClientSetupEvent event) {
+    GeoArmorSwaps.register(LEATHER_MODEL, Items.LEATHER_HELMET, Items.LEATHER_CHESTPLATE, Items.LEATHER_LEGGINGS, Items.LEATHER_BOOTS);
+}
+```
+
+**Per-stack checks**: a check (`GeoArmorSwaps.Resolver`) receives the worn stack and returns one of three results:
+
+| Return | Meaning |
+| --- | --- |
+| `new Swap(model, glow)` | Swap this stack to this model. |
+| `GeoArmorSwaps.KEEP_ORIGINAL` | Definitely do not swap this stack; draw it as usual, ignoring per-item registrations. |
+| `null` | No opinion; leave it to the next checks and the per-item registrations. |
+
+```java
+GeoArmorSwaps.registerResolver(stack -> {
+    ArmorLook look = stack.get(ExampleComponents.ARMOR_LOOK);       // a look component carried by the item
+    if (look == null) {
+        return null;                                                  // no look: no opinion
+    }
+    return look.model() != null ? new GeoArmorSwaps.Swap(look.model(), look.glow()) : GeoArmorSwaps.KEEP_ORIGINAL;
+});
+```
+
+- **Who decides**: the checks are asked in registration order and the first non-`null` answer wins; only if none answers are the per-item registrations used. So per-stack always beats per-item - for example, a look carried by the item beats a whole-set model swap.
+- **Keep it fast**: the checks run every time armor is drawn (several times per slot per frame), so only do cheap things like reading a component on the stack; nothing slow like scanning big tables or reading resources.
+- If the model a check returns is missing, the armor keeps its original look; the per-item registrations are not tried instead.
+
+- **Model and resource files** work like `IbxGeoArmorItem` above: the geo, texture and glow texture for the model id go in the same places, and bones are drawn by slot the same way (including the leggings waist). Register every piece of a set with the same model. First-person animations and swaying capes behave the same too (it is the same renderer).
+- **The original look is not drawn**: no dye, no armor trims, no enchantment glint. Dyed leather armor shows the model texture's colors.
+- **Armor that is already GeckoLib armor** can be swapped too; the registration wins.
+- **If the model file is missing** (wrong id, resources not shipped), the armor keeps its original look and the log warns once.
+- **Placeholder item**: GeckoLib's armor renderer needs a GeoItem to hold its animation state, and vanilla armor is not one, so when GeckoLib is installed this mod registers one extra item, `ibx_lib:geo_armor_proxy`, to stand in. Players cannot get or use it. Server and client must either both have GeckoLib or both not, otherwise the item registries do not match and the client cannot join.
+- How it works: swapped slots are taken over where the vanilla armor layer (`HumanoidArmorLayer`) draws each slot. The mixins are in `ibx_lib.geckolib.mixins.json` and load only with GeckoLib. If another mod wraps its own drawing at the same spot, this mod has the lower priority, so theirs runs first.
 
 ### What you can override
 
@@ -1347,7 +1392,7 @@ Vanilla components the base classes use:
 
 | Component | Set by |
 | --- | --- |
-| `attribute_modifiers` | Every base class (the main-hand numbers); for the taken-over vanilla bow and crossbow, the vanilla trident and the adjusted vanilla armor, the default components are changed. |
+| `attribute_modifiers` | Every base class (the main-hand numbers); for the taken-over vanilla bow and crossbow and the vanilla trident, the default components are changed. |
 | `tool`, `weapon` | The melee kind classes (as the vanilla sword, axe and spear; the hammer replaces `weapon`; `IbxTridentItem` sets them itself after the vanilla trident). |
 | `kinetic_weapon`, `piercing_weapon`, `attack_range`, `swing_animation`, `minimum_attack_charge`, `damage_type` | `IbxSpearItem` (as the vanilla spear). |
 | `use_effects`, `unbreakable` | `IbxMagicWeaponItem` (movement speed while casting; unbreakable when durability is negative). |

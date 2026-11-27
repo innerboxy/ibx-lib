@@ -8,8 +8,10 @@ import ibx.lib.command.SpellCommand;
 import ibx.lib.command.SummonCommand;
 import ibx.lib.compat.CuriosCompat;
 import ibx.lib.compat.DummmmmmyCompat;
+import ibx.lib.compat.GeckoLibCompat;
 import ibx.lib.compat.curios.CurioTriggerHandler;
 import ibx.lib.compat.dummmmmmy.DummyEquipment;
+import ibx.lib.compat.geckolib.GeoArmorProxyItem;
 import ibx.lib.config.Config;
 import ibx.lib.config.StartupConfig;
 import ibx.lib.event.DamageHandler;
@@ -17,7 +19,6 @@ import ibx.lib.event.HealHandler;
 import ibx.lib.event.ManaHandler;
 import ibx.lib.event.MountHandler;
 import ibx.lib.gearset.GearSetHandler;
-import ibx.lib.item.vanilla.VanillaArmors;
 import ibx.lib.item.vanilla.VanillaRangedWeapons;
 import ibx.lib.item.vanilla.VanillaSpawnEggs;
 import ibx.lib.item.vanilla.VanillaStackSizes;
@@ -58,9 +59,12 @@ public class IbxLib {
         SoundRegistry.register(modEventBus);
         LibNetwork.register(modEventBus);
         modEventBus.addListener(VanillaRangedWeapons::onModifyDefaultComponents);
-        modEventBus.addListener(VanillaArmors::onModifyDefaultComponents);
         modEventBus.addListener(VanillaStackSizes::onModifyDefaultComponents);
         modEventBus.addListener(VanillaSpawnEggs::onBuildCreativeModeTabContents);
+        // 给已有盔甲换 3D 模型用的占位物品（GeckoLib 要一个 GeoItem 挂动画状态）：GeckoLib 是可选依赖，装了才注册
+        if (GeckoLibCompat.isLoaded()) {
+            GeoArmorProxyItem.register(modEventBus);
+        }
 
         // GAME 总线：统一的伤害、治疗、法力与施法结算，坐骑属性同步，召唤物框架，以及法力、法术、召唤物指令。
         DamageHandler.register();

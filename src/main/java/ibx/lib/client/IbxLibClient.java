@@ -20,12 +20,14 @@ import ibx.lib.client.tooltip.GearSetTooltips;
 import ibx.lib.client.tooltip.ItemTooltips;
 import ibx.lib.compat.CuriosCompat;
 import ibx.lib.compat.DummmmmmyCompat;
+import ibx.lib.compat.GeckoLibCompat;
 import ibx.lib.compat.InventoryHudCompat;
 import ibx.lib.compat.JadeCompat;
 import ibx.lib.compat.PlayerAnimCompat;
 import ibx.lib.compat.curios.client.CuriosTooltipColors;
 import ibx.lib.compat.curios.client.ElytraCurioRendering;
 import ibx.lib.compat.dummmmmmy.client.DummyEquipmentScreen;
+import ibx.lib.compat.geckolib.GeoArmorSwapRendering;
 import ibx.lib.compat.inventoryhud.ArmorHudArea;
 import ibx.lib.compat.jade.JadeBossHiding;
 import ibx.lib.config.ClientConfig;
@@ -93,6 +95,10 @@ public final class IbxLibClient {
         NeoForge.EVENT_BUS.addListener(CustomFireRendering::onClientTick);
         // 隐身：看不见的生物连盔甲、头上戴的、手里拿的也不画（原版只藏身体）
         modEventBus.addListener(InvisibilityRendering::onRegisterRenderStateModifiers);
+        // 给已有盔甲换的 3D 模型（GeoArmorSwaps）：每帧开始时记一下帧换了；画法在 mixin 里（GeckoLib 可选，装了才注册）
+        if (GeckoLibCompat.isLoaded()) {
+            GeoArmorSwapRendering.register();
+        }
         // 饰品栏鞘翅槽里的鞘翅画在背上（Curios 可选，装了才注册）
         if (CuriosCompat.isLoaded()) {
             ElytraCurioRendering.register(modEventBus);

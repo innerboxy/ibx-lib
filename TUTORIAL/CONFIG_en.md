@@ -45,8 +45,6 @@ Config type **STARTUP**, at `config/ibx_lib-startup.toml`. These options must be
 ```toml
 #是否接管原版弓、弩与三叉戟，让它们按本模组的远程属性结算。
 takeOverVanillaRangedWeapons = true
-#是否调整原版盔甲套装的属性。
-adjustVanillaArmors = true
 #是否把原版里堆叠上限为 16 的物品改成 64。
 raiseVanillaStackSizes = true
 ```
@@ -54,7 +52,6 @@ raiseVanillaStackSizes = true
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `takeOverVanillaRangedWeapons` | boolean | `true` | Whether to take over the vanilla bow, crossbow and trident. When on, the bow and crossbow get ranged damage / draw time attributes, and damage, drawing, loading and crits work like this mod's bows and crossbows; they can't be used from the off hand. Mobs holding vanilla bows and crossbows (skeletons, pillagers…) resolve by attributes too. The vanilla trident gets 8 ranged damage in the main hand, and its thrown damage and crits work like this mod's trident; it can't be used from the off hand, and drowned throwing it resolve by attributes too. When off, vanilla behavior is kept (see [Equipment base classes](EQUIPMENT_en.md)). |
-| `adjustVanillaArmors` | boolean | `true` | Whether to adjust vanilla armor sets: netherite gets extra spell resistance equal to its armor value; gold's armor is replaced by spell resistance equal to diamond's armor values (head 3, chest 8, legs 6, feet 3); copper's armor is replaced by the same amount of spell resistance (head 2, chest 4, legs 3, feet 1). |
 | `raiseVanillaStackSizes` | boolean | `true` | Whether to raise vanilla items that stack to 16 up to 64: signs, hanging signs, banners, snowballs, eggs, ender pearls, buckets, armor stands and honey bottles. Written books stay at 16 (see [Equipment base classes](EQUIPMENT_en.md)). |
 
 - **Restart the game** for changes to take effect.

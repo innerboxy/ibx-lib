@@ -11,10 +11,15 @@ import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
 import ibx.lib.compat.playeranim.PlayerAnimFirstPerson;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.entity.ClientAvatarState;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.OrderedSubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
@@ -37,6 +42,8 @@ import java.util.List;
  *       贴图 {@code textures/armor/<名字>.png}；开了自发光时再找 {@code textures/armor/<名字>_glowmask.png}。</li>
  *   <li>第一人称：Player Animation Library 播第一人称动作时会把玩家自己的身体临时画出来，它只会藏原版盔甲层，
  *       GeckoLib 盔甲不走那条路（头盔会糊在镜头上）。这里照它对原版盔甲的规矩处理，见 {@link #firstPersonSegments}。</li>
+ *   <li>护腿的腰：GeckoLib 的盔甲模板里护腿只有两条腿，这里护腿那件再多画一根 {@link #WAIST_BONE} 骨骼（可以没有），
+ *       跟着身体动，同原版护腿的腰。</li>
  *   <li>会摆的披风：模型里名字以 {@link #SWAY_PREFIX} 开头的骨骼当作垂着的布，穿在玩家身上时跟着原版披风的摆动量转
  *       （跑起来往后扬、转身往一边偏、走路时轻抖），见 {@link #swayBone}。几段披风做成一根套一根的骨骼链，轴心放在各自的上沿。
  *       穿在玩家以外的生物身上不动。</li>
@@ -45,6 +52,8 @@ import java.util.List;
 public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRenderState & GeoRenderState> extends GeoArmorRenderer<T, R> {
     /** 会摆的骨骼的名字前缀。 */
     public static final String SWAY_PREFIX = "sway_";
+    /** 护腿的腰：护腿那件画、跟着身体动的骨骼。 */
+    public static final String WAIST_BONE = "armorWaist";
 
     /** 穿着这件盔甲的是不是镜头跟着的那个实体：只有它可能被当作第一人称那一遍来画。 */
     private static final DataTicket<Boolean> WEARER_IS_CAMERA = DataTicket.create("ibx_lib_armor_wearer_is_camera", Boolean.class);
@@ -116,6 +125,15 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
         R renderState = renderPassInfo.renderState();
         CapeSway sway = renderState.getGeckolibData(CAPE_SWAY);
         EquipmentSlot slot = renderState.getGeckolibData(CURRENT_SLOT);
+        if (this.drawsWaist(renderState, slot)) {
+            // 腰跟着身体：摆法同 GeckoLib 摆胸甲身体那根骨骼（原版盔甲模型的 body 部位）
+            HumanoidModel<?> baseModel = renderState.getGeckolibData(BASE_MODEL);
+            snapshots.get(WAIST_BONE).ifPresent(snapshot -> {
+                ModelPart body = baseModel.body;
+                snapshot.setRotX(-body.xRot).setRotY(-body.yRot).setRotZ(body.zRot)
+                        .setTranslateX(body.x).setTranslateY(-body.y).setTranslateZ(body.z);
+            });
+        }
         if (sway == null || slot == null || sway.equals(CapeSway.STILL)) {
             return;
         }
@@ -123,6 +141,31 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
             renderPassInfo.model().getBone(this.getBoneNameForSegment(renderState, segment))
                     .ifPresent(bone -> this.swayChildren(bone, 0, sway, snapshots));
         }
+    }
+
+    /** GeckoLib 只画各部位的那几根骨骼，护腿的腰在这里补画（第一人称那一遍护腿不画，腰也不画）。 */
+    @Override
+    public void submitRenderTasks(RenderPassInfo<R> renderPassInfo, OrderedSubmitNodeCollector renderTasks, @Nullable RenderType renderType) {
+        super.submitRenderTasks(renderPassInfo, renderTasks, renderType);
+        R renderState = renderPassInfo.renderState();
+        if (renderType == null || renderPassInfo.model().isMissingno() || !this.drawsWaist(renderState, renderState.getGeckolibData(CURRENT_SLOT))) {
+            return;
+        }
+        renderPassInfo.model().getBone(WAIST_BONE).ifPresent(bone -> renderTasks.submitCustomGeometry(renderPassInfo.poseStack(), renderType,
+                (pose, vertexConsumer) -> {
+                    PoseStack poseStack = renderPassInfo.poseStack();
+                    poseStack.pushPose();
+                    poseStack.last().set(pose);
+                    renderPassInfo.renderPosed(() -> bone.positionAndRender(renderPassInfo, vertexConsumer, renderPassInfo.packedLight(),
+                            renderPassInfo.packedOverlay(), renderPassInfo.renderColor()));
+                    poseStack.popPose();
+                }));
+    }
+
+    /** 这一遍画不画护腿的腰：是护腿、并且这一遍护腿要画（第一人称那一遍不画）。 */
+    private boolean drawsWaist(R renderState, @Nullable EquipmentSlot slot) {
+        return slot == EquipmentSlot.LEGS && !this.getSegmentsForSlot(renderState, slot).isEmpty()
+                && renderState.getGeckolibData(BASE_MODEL) != null;
     }
 
     /** 在这根骨骼下面一层层找会摆的骨骼；depth 是它上面已经有几层会摆的骨骼。 */
