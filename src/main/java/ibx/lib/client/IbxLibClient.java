@@ -104,6 +104,8 @@ public final class IbxLibClient {
         // 地面预警（Boss 招式落点之类，同目标提示的画法）、地面起伏（浪经过的方块弹起来）
         GroundWarningRendering.register(modEventBus);
         BlockWaveRendering.register(modEventBus);
+        // 震屏（砸地、爆炸时镜头抖一下）
+        ScreenShakeRendering.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(TargetModeSync::onLoggingIn);
         modEventBus.addListener(TargetModeSync::onConfigReloaded);
         // 盾牌：主手举盾中的左键（发盾击的包，不交给原版）和盾击动作（盾击动作同样要 Player Animation Library）

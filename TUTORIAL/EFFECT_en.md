@@ -8,19 +8,20 @@
 
 ## 1. Overview
 
-Three purely visual effects with no gameplay resolution of their own, all in the `ibx.lib.api` package and each one line to call on the server:
+Four purely visual effects with no gameplay resolution of their own, all in the `ibx.lib.api` package and each one line to call on the server:
 
 | Effect | Class | What it draws |
 | --- | --- | --- |
 | Ground warning | `GroundWarnings` | Marks a circle, strip, fan or ring on the ground to warn that a hit is coming (see [2](#2-ground-warnings)). |
 | Block wave | `BlockWave` | Surface blocks pop up and fall back in a wave spreading out from a point (see [3](#3-block-wave)). |
 | Colored fire | `CustomFire` | Replaces the fire texture on an entity and on the first-person screen (see [4](#4-colored-fire)). |
+| Screen shake | `ScreenShake` | Shakes players' cameras, fading out (see [5](#5-screen-shake)). |
 
 - **Visual only**: no damage, no terrain changes, no entities spawned. Who gets hit and for how much is up to the caller; just keep your timing in step with the effect.
-- **Sent to nearby players**: ground warnings and block waves send a single packet to players within 64 blocks; the client computes and draws the rest at the same pace. Players who walk into range after the packet was sent don't see that instance.
-- **No registration needed**: all three ship with the lib; just call them.
+- **Sent to nearby players**: ground warnings and block waves send a single packet to players within 64 blocks (screen shake goes to players within its radius); the client computes and draws the rest at the same pace. Players who walk into range after the packet was sent don't see that instance.
+- **No registration needed**: all four ship with the lib; just call them.
 
-There's also a helper that comes in handy when placing effects, `GroundFinder`: finds standable ground near a point (see [5](#5-finding-ground)).
+There's also a helper that comes in handy when placing effects, `GroundFinder`: finds standable ground near a point (see [6](#6-finding-ground)).
 
 ---
 
@@ -119,7 +120,30 @@ CustomFire.ignite(target, Identifier.fromNamespaceAndPath("examplemod", "frost_f
 
 ---
 
-## 5. Finding ground
+## 5. Screen shake
+
+**`ScreenShake`**: shakes a player's camera, fading out from the moment it starts. It only moves the camera, not the player's facing, so the crosshair still points where it did.
+
+| Method | Description |
+| --- | --- |
+| `at(level, center, strength, radius, duration)` | Shakes every player within `radius` blocks of `center` for `duration` ticks; `strength` at the center, falling off linearly to 0 at the radius. |
+| `player(player, strength, duration)` | Shakes just this player, with no distance falloff. |
+
+- Strength 1 is roughly a heavy ground slam (the camera swings about 1.5 degrees left/right and up/down); several shakes at once add up, capped at 2.
+- The distance from the center is measured from the player's camera at the moment the packet arrives.
+- Players can turn it down or off with the client config `screenShake` (see [Configuration](CONFIG_en.md)).
+
+```java
+// A meteor lands: strength 1 at the center, everyone within 24 blocks shakes for 15 ticks
+ScreenShake.at(level, center, 1.0F, 24.0F, 15);
+
+// Shake just the player who took the heavy hit
+ScreenShake.player(serverPlayer, 0.6F, 8);
+```
+
+---
+
+## 6. Finding ground
 
 **`GroundFinder`**: searches up and down around a point for a block you can stand on, to find where ground-hugging effects, fire walls or ground area damage should go. It only reads blocks and works on both sides.
 

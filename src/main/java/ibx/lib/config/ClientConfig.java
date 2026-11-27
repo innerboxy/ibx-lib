@@ -34,6 +34,10 @@ public final class ClientConfig {
                     "false = 原版镜头前的两大片火。")
             .define("replaceFireOverlay", true);
 
+    public static final ModConfigSpec.DoubleValue SCREEN_SHAKE = BUILDER
+            .comment("震屏强度（砸地、爆炸时镜头抖动的幅度），1 = 正常，0 = 关掉。")
+            .defineInRange("screenShake", 1.0D, 0.0D, 1.0D);
+
     public static final ModConfigSpec.DoubleValue SPELL_WHEEL_SCALE = BUILDER
             .comment("法术轮盘的大小倍数，以\"刚好放得下 16×16 图标\"为 1。",
                     "屏幕放不下时自动缩小，但不会小于 1。")
