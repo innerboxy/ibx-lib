@@ -47,11 +47,19 @@ import java.util.List;
  *   <li>会摆的披风：模型里名字以 {@link #SWAY_PREFIX} 开头的骨骼当作垂着的布，穿在玩家身上时跟着原版披风的摆动量转
  *       （跑起来往后扬、转身往一边偏、走路时轻抖），见 {@link #swayBone}。几段披风做成一根套一根的骨骼链，轴心放在各自的上沿。
  *       穿在玩家以外的生物身上不动。</li>
+ *   <li>悬浮的小件：模型里名字以 {@link #FLOAT_PREFIX} 开头的骨骼会一直缓缓上下浮动，见 {@link #floatBone}。
+ *       谁穿都动，各根骨骼的起伏错开。</li>
  * </ul>
  */
 public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRenderState & GeoRenderState> extends GeoArmorRenderer<T, R> {
     /** 会摆的骨骼的名字前缀。 */
     public static final String SWAY_PREFIX = "sway_";
+    /** 上下浮动的骨骼的名字前缀。 */
+    public static final String FLOAT_PREFIX = "float_";
+    /** 浮动一个来回要多少刻。 */
+    protected static final float FLOAT_PERIOD = 60.0F;
+    /** 浮动时离原位最远多少（模型单位，1 = 一个像素）。 */
+    protected static final float FLOAT_HEIGHT = 1.0F;
     /** 护腿的腰：护腿那件画、跟着身体动的骨骼。 */
     public static final String WAIST_BONE = "armorWaist";
 
@@ -59,6 +67,8 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
     private static final DataTicket<Boolean> WEARER_IS_CAMERA = DataTicket.create("ibx_lib_armor_wearer_is_camera", Boolean.class);
     /** 穿戴者这一帧的披风摆动量；穿戴者不是玩家时是 {@link CapeSway#STILL}。 */
     private static final DataTicket<CapeSway> CAPE_SWAY = DataTicket.create("ibx_lib_armor_cape_sway", CapeSway.class);
+    /** 穿戴者活了多少刻（带这一帧的小数）；拿不到穿戴者时是 0。 */
+    private static final DataTicket<Float> WEARER_AGE = DataTicket.create("ibx_lib_armor_wearer_age", Float.class);
 
     /**
      * 披风的摆动量，三个数的含义和范围同原版玩家披风（{@code AvatarRenderState} 的 capeLean / capeLean2 / capeFlap），单位是度。
@@ -117,6 +127,7 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
     public void addRenderData(T animatable, @Nullable RenderData renderData, R renderState, float partialTick) {
         renderState.addGeckolibData(WEARER_IS_CAMERA, renderData != null && renderData.entity() == Minecraft.getInstance().getCameraEntity());
         renderState.addGeckolibData(CAPE_SWAY, renderData != null ? CapeSway.of(renderData.entity(), partialTick) : CapeSway.STILL);
+        renderState.addGeckolibData(WEARER_AGE, renderData != null ? renderData.entity().tickCount + partialTick : 0.0F);
     }
 
     @Override
@@ -134,12 +145,15 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
                         .setTranslateX(body.x).setTranslateY(-body.y).setTranslateZ(body.z);
             });
         }
-        if (sway == null || slot == null || sway.equals(CapeSway.STILL)) {
+        if (slot == null) {
             return;
         }
+        CapeSway moving = sway == null || sway.equals(CapeSway.STILL) ? null : sway;
+        Float wearerAge = renderState.getGeckolibData(WEARER_AGE);
+        float age = wearerAge == null ? 0.0F : wearerAge;
         for (ArmorSegment segment : this.getSegmentsForSlot(renderState, slot)) {
             renderPassInfo.model().getBone(this.getBoneNameForSegment(renderState, segment))
-                    .ifPresent(bone -> this.swayChildren(bone, 0, sway, snapshots));
+                    .ifPresent(bone -> this.moveChildren(bone, 0, moving, age, snapshots));
         }
     }
 
@@ -168,14 +182,23 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
                 && renderState.getGeckolibData(BASE_MODEL) != null;
     }
 
-    /** 在这根骨骼下面一层层找会摆的骨骼；depth 是它上面已经有几层会摆的骨骼。 */
-    private void swayChildren(GeoBone bone, int depth, CapeSway sway, BoneSnapshots snapshots) {
+    /**
+     * 在这根骨骼下面一层层找会摆的、会浮动的骨骼；depth 是它上面已经有几层会摆的骨骼。
+     *
+     * @param sway 这一帧的披风摆动量；不摆时是 null
+     * @param age  穿戴者活了多少刻
+     */
+    private void moveChildren(GeoBone bone, int depth, @Nullable CapeSway sway, float age, BoneSnapshots snapshots) {
         for (GeoBone child : bone.children()) {
-            boolean sways = child.name().startsWith(SWAY_PREFIX);
-            if (sways) {
+            String name = child.name();
+            boolean sways = name.startsWith(SWAY_PREFIX);
+            if (sways && sway != null) {
                 this.swayBone(snapshots.get(child), depth, sway);
             }
-            this.swayChildren(child, sways ? depth + 1 : depth, sway, snapshots);
+            if (name.startsWith(FLOAT_PREFIX)) {
+                this.floatBone(snapshots.get(child), name, age);
+            }
+            this.moveChildren(child, sways ? depth + 1 : depth, sway, age, snapshots);
         }
     }
 
@@ -192,6 +215,20 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
         if (depth == 0) {
             snapshot.setRotZ(snapshot.getRotZ() + sway.side() / 2.0F * Mth.DEG_TO_RAD);
         }
+    }
+
+    /**
+     * 让一根悬浮的骨骼上下浮动（在模型自带的位置上再挪）。默认：{@link #FLOAT_PERIOD} 刻一个来回，离原位最远 {@link #FLOAT_HEIGHT}；
+     * 每根骨骼按名字错开起伏，同一个模型里的几件不会齐上齐下。
+     *
+     * @param snapshot 这根骨骼这一帧的姿态
+     * @param name     骨骼的名字
+     * @param age      穿戴者活了多少刻
+     */
+    protected void floatBone(BoneSnapshot snapshot, String name, float age) {
+        // 名字只差一个序号的骨骼哈希也只差 1，乘一个大奇数再取高位，相位才散得开
+        float phase = ((name.hashCode() * 0x9E3779B9) >>> 24) / 256.0F * Mth.TWO_PI;
+        snapshot.setTranslateY(snapshot.getTranslateY() + Mth.sin(age * (Mth.TWO_PI / FLOAT_PERIOD) + phase) * FLOAT_HEIGHT);
     }
 
     @Override

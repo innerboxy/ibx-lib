@@ -1155,6 +1155,16 @@ Bones whose names start with `sway_` (`IbxGeoArmorRenderer.SWAY_PREFIX`) are tre
 - **Players only**: the sway values come from the player's vanilla cape state, using the vanilla formula. On armor stands, zombies and other mobs the cape stays as modeled.
 - **Any part**: the bones are drawn with whichever piece owns the part bone they hang under; usually that is `armorBody`, so the cape belongs to the chestplate.
 
+### Floating pieces
+
+Bones whose names start with `float_` (`IbxGeoArmorRenderer.FLOAT_PREFIX`) bob slowly up and down all the time, which suits things that hover beside the body without touching it (shards, runes, orbs). No code is needed, only the bone names.
+
+- **How to build it**: put each piece that should bob on its own into its own bone under a part bone, for example `armorBody > float_shard_0` and `armorBody > float_shard_1`. The bone's position in the model is the midpoint of the motion.
+- **How it moves**: one full cycle takes 3 seconds (60 ticks) and reaches 1 pixel from the midpoint. Each bone is offset by its name, so several pieces do not rise and fall together; as long as the names stay the same, the offsets stay the same.
+- **Any wearer**: the pieces bob on players, armor stands and mobs alike; when no wearer is available they rest at the midpoint.
+- **Changing the height or speed**: subclass the renderer and override `floatBone(snapshot, name, age)`.
+- It combines with `sway_`: a `float_` bone under a `sway_` bone first follows the sway and then bobs on its own.
+
 ### Giving existing armor a 3D model
 
 `ibx.lib.client.GeoArmorSwaps`: armor that is not an `IbxGeoArmorItem` (vanilla armor, armor from other mods) can also be drawn as a 3D model when worn. The item itself does not change - armor value, icon, name and durability stay the same; only the worn look is replaced, on players, zombies, armor stands and every other humanoid.
