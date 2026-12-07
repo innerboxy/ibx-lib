@@ -44,31 +44,31 @@ public final class ClientConfig {
             .defineInRange("spellWheelScale", 2.3D, 1.0D, 4.0D);
 
     public static final ModConfigSpec.BooleanValue TOGGLE_CAST_SPELL = BUILDER
-            .comment("吟唱法术的右键操作，游戏里在 选项 → 控制 里改。",
+            .comment("吟唱法术的右键操作，游戏里在 选项 → 控制 → 法术操作设置 里改。",
                     "true  = 切换：按一下右键开始，读完自动放出，读条中再按一下取消；",
                     "false = 按住：按住右键读条，松开取消。")
             .define("toggleCastSpell", true);
 
     public static final ModConfigSpec.BooleanValue TOGGLE_CHANNEL_SPELL = BUILDER
-            .comment("引导法术的右键操作，游戏里在 选项 → 控制 里改。",
+            .comment("引导法术的右键操作，游戏里在 选项 → 控制 → 法术操作设置 里改。",
                     "true  = 切换：按一下右键开始，蓝耗尽或再按一下结束；",
                     "false = 按住：按住右键持续引导，松开结束。")
             .define("toggleChannelSpell", false);
 
     public static final ModConfigSpec.BooleanValue WHEEL_SELECT_ON_RELEASE = BUILDER
-            .comment("法术轮盘怎么选法术，游戏里在 选项 → 控制 里改。",
+            .comment("法术轮盘怎么选法术，游戏里在 选项 → 控制 → 法术操作设置 里改。",
                     "true  = 可以不点击：松开轮盘键时选中鼠标指着的那格（指着中间空白不改），轮盘打开时左键点选也照常有效；",
                     "false = 必须点击：只有左键点一格才选中，松开轮盘键只是关上。")
             .define("spellWheelSelectOnRelease", true);
 
     public static final ModConfigSpec.BooleanValue TARGET_UNIT_LOCK_AT_START = BUILDER
-            .comment("指向型（锁一个生物的法术、物品）什么时候选目标，游戏里在 选项 → 控制 里改。",
+            .comment("指向型（锁一个生物的法术、物品）什么时候选目标，游戏里在 选项 → 控制 → 法术操作设置 里改。",
                     "false = 生效时选取：开始时选中的只当后备，读完 / 松手时按当时的准星重新选，没指着才用后备；",
                     "true  = 开始时锁定：开始时选中就锁死，读条中目标死了、走远了就取消。")
             .define("targetUnitLockAtStart", false);
 
     public static final ModConfigSpec.BooleanValue TARGET_POINT_LOCK_AT_START = BUILDER
-            .comment("地点型（选落点的法术、物品）什么时候选落点，游戏里在 选项 → 控制 里改。",
+            .comment("地点型（选落点的法术、物品）什么时候选落点，游戏里在 选项 → 控制 → 法术操作设置 里改。",
                     "false = 生效时选取：读完 / 松手时按当时的准星重新选，没指着才用开始时的；",
                     "true  = 开始时锁定：开始时选中就定下，之后准星怎么动都不变。")
             .define("targetPointLockAtStart", false);

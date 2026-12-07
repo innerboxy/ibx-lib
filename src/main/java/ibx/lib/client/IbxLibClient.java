@@ -69,7 +69,7 @@ public final class IbxLibClient {
         NeoForge.EVENT_BUS.addListener(SpellWheel::onClientTick);
         NeoForge.EVENT_BUS.addListener(SpellWheel::onMouseButton);
         NeoForge.EVENT_BUS.addListener(SpellWheel::onMouseScroll);
-        // 右键施法的切换模式（吟唱、引导可以按一下开始、再按一下结束），开关在 选项 → 控制
+        // 右键施法的切换模式（吟唱、引导可以按一下开始、再按一下结束），开关在 选项 → 控制 → 法术操作设置
         NeoForge.EVENT_BUS.addListener(SpellCastInput::onUseItemStart);
         NeoForge.EVENT_BUS.addListener(SpellCastInput::onClientTick);
         // 服务端拒绝右键施法（没有目标等）时马上松手

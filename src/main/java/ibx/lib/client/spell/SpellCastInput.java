@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * 右键施法的「切换」操作：吟唱、引导法术可以在 选项 → 控制 里（{@link SpellControlOptions}）各自改成按一下右键开始、
+ * 右键施法的「切换」操作：吟唱、引导法术可以在 选项 → 控制 → 法术操作设置 里（{@link SpellControlsScreen}）各自改成按一下右键开始、
  * 再按一下结束，不用一直按住。
  * 吟唱默认切换、引导默认按住；蓄力始终按住，松手才放出。
  *

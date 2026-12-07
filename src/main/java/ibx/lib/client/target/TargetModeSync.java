@@ -8,7 +8,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /**
- * 把两个选取时机设置（指向目标、地点目标）告诉服务端：进服时发一次，在 选项 → 控制 里改了再发（{@code SpellControlOptions}），
+ * 把两个选取时机设置（指向目标、地点目标）告诉服务端：进服时发一次，在 选项 → 控制 → 法术操作设置 里改了再发（{@link ibx.lib.client.spell.SpellControlsScreen}），
  * 客户端配置重载（模组配置界面里改了、配置文件被改了）也再发。选目标在服务端做，所以服务端要知道。
  */
 public final class TargetModeSync {

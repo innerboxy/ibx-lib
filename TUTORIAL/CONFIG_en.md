@@ -61,7 +61,7 @@ raiseVanillaStackSizes = true
 
 ## 3. Client config
 
-Each player's own display and control settings, at `config/ibx_lib-client.toml`, not synced. You can also edit it via this mod's "Config" button in the mod list; the five casting options are also under **Options → Controls**, right after vanilla's "Use: Toggle / Hold". All are read live, so changes in game apply immediately. In code, read them through `ClientConfig.get(option)` (colors through `ClientConfig.color(option)`), which returns the default before the config is loaded.
+Each player's own display and control settings, at `config/ibx_lib-client.toml`, not synced. You can also edit it via this mod's "Config" button in the mod list; the five casting options are also under **Options → Controls → Spell Controls** (a button in the row below "Mouse Settings... / Key Binds..." on the Controls screen). All are read live, so changes in game apply immediately. In code, read them through `ClientConfig.get(option)` (colors through `ClientConfig.color(option)`), which returns the default before the config is loaded.
 
 ### HUD and screen
 
@@ -73,9 +73,9 @@ Each player's own display and control settings, at `config/ibx_lib-client.toml`,
 | `screenShake` | double (0.0–1.0) | `1.0` | Screen shake strength (how much the camera shakes on slams and explosions); `0` turns it off (see [Visual effects 5](EFFECT_en.md#5-screen-shake)). |
 | `spellWheelScale` | double (1.0–4.0) | `2.3` | Spell wheel size, where 1 is "just fits 16×16 icons". It shrinks automatically if the screen is too small, but never below 1. |
 
-### Casting controls (also in Options → Controls)
+### Casting controls (also in Options → Controls → Spell Controls)
 
-| Option | Name in Controls | Default | Description |
+| Option | Name on screen | Default | Description |
 | --- | --- | --- | --- |
 | `toggleCastSpell` | Cast Spells | `true` (Toggle) | Toggle: press right-click once to start; the spell fires when the cast completes, and pressing again while casting cancels. Hold: hold right-click to cast, release to cancel. |
 | `toggleChannelSpell` | Channel Spells | `false` (Hold) | Toggle: press right-click once to start; stops when out of mana or when pressed again. Hold: hold right-click to channel, release to stop. |

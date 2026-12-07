@@ -12,7 +12,7 @@
 
 - **One friend-or-foe rule**: `TargetApi.canHarm` handles teams, PvP and the ownership of pets and summons in one place; all friendly-fire protection in the mod goes through it (see [3](#3-factions-and-friend-or-foe)).
 - **Declare, don't code**: a spell or item states "how it aims" with one `Targeting`; picking, locking, validating during the cast, re-validating before the effect and the "no target" messages are all done by the lib (see [4](#4-targeting-declarations)).
-- **Two pick timings**: "Pick on Effect" and "Lock at Start", chosen by each player in Options → Controls, not by the spell (see [5](#5-pick-timing)).
+- **Two pick timings**: "Pick on Effect" and "Lock at Start", chosen by each player in Options → Controls → Spell Controls, not by the spell (see [5](#5-pick-timing)).
 - **On-ground indicators**: while casting, a square is drawn under the locked target and areas are drawn as a circle / fan / bar, coloured by the faction they affect and visible to nearby players (see [10](#10-indicators-and-the-client)).
 - **Server-authoritative**: who gets picked and locked is decided on the server only; the client just draws the indicators the server sends.
 - **Usable on its own**: skip the declaration and call the crosshair picks and area queries in `TargetApi` directly (see [8](#8-targetapi)).
@@ -225,7 +225,7 @@ What each kind actually draws is listed in [10](#10-indicators-and-the-client). 
 - **Invalid** means: dead, removed, in another dimension, or further from the user than the keep range (`keepRange`). A locked target and a fallback are only checked for these; line of sight and faction are not checked again. When the target is the user itself it stays valid as long as the user is alive.
 - `orSelf()` only applies at the start: if someone else was picked at the start, later becomes invalid and no one is under the crosshair, the effect does not switch to yourself; it is cancelled.
 - **Mobs** have no setting and use `EFFECT`; when the AI passes a target in directly (see [6](#6-using-it-in-spells)) it is always treated as `START`.
-- **Where to set it**: the "Unit Targeting" and "Point Targeting" buttons in Options → Controls, backed by the client config options `targetUnitLockAtStart` and `targetPointLockAtStart` (both false by default, i.e. Pick on Effect). The client sends the two values to the server on login, when they are changed and when the config is reloaded.
+- **Where to set it**: the "Unit Targeting" and "Point Targeting" buttons in Options → Controls → Spell Controls, backed by the client config options `targetUnitLockAtStart` and `targetPointLockAtStart` (both false by default, i.e. Pick on Effect). The client sends the two values to the server on login, when they are changed and when the config is reloaded.
 
 The server keeps them in the player attachment `ibx_lib:target_modes` (`TargetModes`), which is kept across death:
 

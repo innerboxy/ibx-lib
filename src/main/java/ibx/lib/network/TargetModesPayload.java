@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
- * 玩家的两个选取时机设置（客户端 → 服务端），进服时和在 选项 → 控制 里改了之后发。服务端存进 {@link TargetModes}。
+ * 玩家的两个选取时机设置（客户端 → 服务端），进服时和在 选项 → 控制 → 法术操作设置 里改了之后发。服务端存进 {@link TargetModes}。
  *
  * @param unitAtStart  指向型是否开始时锁定
  * @param pointAtStart 地点型是否开始时锁定
