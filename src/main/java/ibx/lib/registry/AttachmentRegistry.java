@@ -13,6 +13,7 @@ import ibx.lib.summon.OwnerSummons;
 import ibx.lib.summon.SummonData;
 import ibx.lib.target.TargetLock;
 import ibx.lib.target.TargetModes;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.attachment.AttachmentType;
@@ -165,6 +166,18 @@ public final class AttachmentRegistry {
     public static final Supplier<AttachmentType<GearSetState>> GEAR_SETS =
             ATTACHMENT_TYPES.register("gear_sets",
                     () -> AttachmentType.builder(() -> new GearSetState()).build());
+
+    /**
+     * 玩家是否让皮肤披风盖过盔甲的背部件（披风、翅膀）。源头是客户端配置，进服、改动时由 {@code SkinCapePriorityPayload} 发上来；
+     * 存盘只为死亡后保留；同步给自己和周围玩家，客户端据此决定背上画哪个。
+     */
+    public static final Supplier<AttachmentType<Boolean>> PREFER_SKIN_CAPE =
+            ATTACHMENT_TYPES.register("prefer_skin_cape",
+                    () -> AttachmentType.builder(() -> false)
+                            .serialize(Codec.BOOL.fieldOf("value"))
+                            .sync(ByteBufCodecs.BOOL)
+                            .copyOnDeath()
+                            .build());
 
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);

@@ -27,6 +27,7 @@ import ibx.lib.compat.PlayerAnimCompat;
 import ibx.lib.compat.curios.client.CuriosTooltipColors;
 import ibx.lib.compat.curios.client.ElytraCurioRendering;
 import ibx.lib.compat.dummmmmmy.client.DummyEquipmentScreen;
+import ibx.lib.compat.geckolib.ArmorBackRendering;
 import ibx.lib.compat.geckolib.GeoArmorSwapRendering;
 import ibx.lib.compat.inventoryhud.ArmorHudArea;
 import ibx.lib.compat.jade.JadeBossHiding;
@@ -98,7 +99,12 @@ public final class IbxLibClient {
         // 给已有盔甲换的 3D 模型（GeoArmorSwaps）：每帧开始时记一下帧换了；画法在 mixin 里（GeckoLib 可选，装了才注册）
         if (GeckoLibCompat.isLoaded()) {
             GeoArmorSwapRendering.register();
+            // 背上只画一样：鞘翅 / 盔甲的背部件（披风、翅膀）/ 皮肤披风
+            ArmorBackRendering.register(modEventBus);
         }
+        // 「皮肤披风优先」（选项 → 皮肤自定义）：进服时和客户端配置重载时告诉服务端
+        NeoForge.EVENT_BUS.addListener(SkinCapePriority::onLoggingIn);
+        modEventBus.addListener(SkinCapePriority::onConfigReloaded);
         // 饰品栏鞘翅槽里的鞘翅画在背上（Curios 可选，装了才注册）
         if (CuriosCompat.isLoaded()) {
             ElytraCurioRendering.register(modEventBus);

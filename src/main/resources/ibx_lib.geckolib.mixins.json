@@ -4,8 +4,10 @@
   "package": "ibx.lib.mixin.geckolib",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "CapeLayerArmorBackMixin",
     "HumanoidArmorLayerMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "SkinCustomizationScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1

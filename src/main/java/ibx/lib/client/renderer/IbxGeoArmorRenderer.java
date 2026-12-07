@@ -12,6 +12,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.builtin.AutoGlowingGeoLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import ibx.lib.compat.geckolib.ArmorBackRendering;
 import ibx.lib.compat.playeranim.PlayerAnimFirstPerson;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.ClientAvatarEntity;
@@ -47,6 +48,8 @@ import java.util.List;
  *   <li>会摆的披风：模型里名字以 {@link #SWAY_PREFIX} 开头的骨骼当作垂着的布，穿在玩家身上时跟着原版披风的摆动量转
  *       （跑起来往后扬、转身往一边偏、走路时轻抖），见 {@link #swayBone}。几段披风做成一根套一根的骨骼链，轴心放在各自的上沿。
  *       穿在玩家以外的生物身上不动。</li>
+ *   <li>背部件：胸甲模型里 {@link #BACK_BONE} 骨骼下面的东西（披风、翅膀这类）算背上的部件，
+ *       背上让给了鞘翅或皮肤披风时整组不画，见 {@link ArmorBackRendering}。可以没有。</li>
  *   <li>悬浮的小件：模型里名字以 {@link #FLOAT_PREFIX} 开头的骨骼会一直缓缓上下浮动，见 {@link #floatBone}。
  *       谁穿都动，各根骨骼的起伏错开。</li>
  * </ul>
@@ -62,6 +65,8 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
     protected static final float FLOAT_HEIGHT = 1.0F;
     /** 护腿的腰：护腿那件画、跟着身体动的骨骼。 */
     public static final String WAIST_BONE = "armorWaist";
+    /** 背部件：挂在胸甲身体骨骼下面，背上让给鞘翅或皮肤披风时整组不画的骨骼。 */
+    public static final String BACK_BONE = "armorBack";
 
     /** 穿着这件盔甲的是不是镜头跟着的那个实体：只有它可能被当作第一人称那一遍来画。 */
     private static final DataTicket<Boolean> WEARER_IS_CAMERA = DataTicket.create("ibx_lib_armor_wearer_is_camera", Boolean.class);
@@ -69,6 +74,8 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
     private static final DataTicket<CapeSway> CAPE_SWAY = DataTicket.create("ibx_lib_armor_cape_sway", CapeSway.class);
     /** 穿戴者活了多少刻（带这一帧的小数）；拿不到穿戴者时是 0。 */
     private static final DataTicket<Float> WEARER_AGE = DataTicket.create("ibx_lib_armor_wearer_age", Float.class);
+    /** 这一帧这件胸甲的背部件画不画（背上让给了鞘翅或皮肤披风时不画）。 */
+    private static final DataTicket<Boolean> BACK_HIDDEN = DataTicket.create("ibx_lib_armor_back_hidden", Boolean.class);
 
     /**
      * 披风的摆动量，三个数的含义和范围同原版玩家披风（{@code AvatarRenderState} 的 capeLean / capeLean2 / capeFlap），单位是度。
@@ -128,6 +135,8 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
         renderState.addGeckolibData(WEARER_IS_CAMERA, renderData != null && renderData.entity() == Minecraft.getInstance().getCameraEntity());
         renderState.addGeckolibData(CAPE_SWAY, renderData != null ? CapeSway.of(renderData.entity(), partialTick) : CapeSway.STILL);
         renderState.addGeckolibData(WEARER_AGE, renderData != null ? renderData.entity().tickCount + partialTick : 0.0F);
+        renderState.addGeckolibData(BACK_HIDDEN, renderData != null && renderData.slot() == EquipmentSlot.CHEST
+                && ArmorBackRendering.yields(renderData.entity()));
     }
 
     @Override
@@ -147,6 +156,10 @@ public class IbxGeoArmorRenderer<T extends Item & GeoItem, R extends HumanoidRen
         }
         if (slot == null) {
             return;
+        }
+        if (slot == EquipmentSlot.CHEST) {
+            boolean hidden = Boolean.TRUE.equals(renderState.getGeckolibData(BACK_HIDDEN));
+            snapshots.get(BACK_BONE).ifPresent(snapshot -> snapshot.skipRender(hidden).skipChildrenRender(hidden));
         }
         CapeSway moving = sway == null || sway.equals(CapeSway.STILL) ? null : sway;
         Float wearerAge = renderState.getGeckolibData(WEARER_AGE);

@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 public final class LibNetwork {
     private LibNetwork() {}
 
-    private static final String VERSION = "5";
+    private static final String VERSION = "6";
 
     public static void register(IEventBus modEventBus) {
         modEventBus.addListener(LibNetwork::onRegisterPayloadHandlers);
@@ -20,6 +20,7 @@ public final class LibNetwork {
                 .playToServer(PickSpellsPayload.TYPE, PickSpellsPayload.STREAM_CODEC, PickSpellsPayload::handle)
                 .playToServer(ShieldBashPayload.TYPE, ShieldBashPayload.STREAM_CODEC, ShieldBashPayload::handle)
                 .playToServer(TargetModesPayload.TYPE, TargetModesPayload.STREAM_CODEC, TargetModesPayload::handle)
+                .playToServer(SkinCapePriorityPayload.TYPE, SkinCapePriorityPayload.STREAM_CODEC, SkinCapePriorityPayload::handle)
                 .playToClient(TargetIndicatorPayload.TYPE, TargetIndicatorPayload.STREAM_CODEC)
                 .playToClient(CastRejectedPayload.TYPE, CastRejectedPayload.STREAM_CODEC)
                 .playToClient(GroundWarningPayload.TYPE, GroundWarningPayload.STREAM_CODEC)

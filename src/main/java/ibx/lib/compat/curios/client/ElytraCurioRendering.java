@@ -23,6 +23,7 @@ import net.minecraft.client.resources.model.EquipmentClientInfo;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelType;
@@ -53,6 +54,9 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 public final class ElytraCurioRendering {
     /** 这一帧要画在背上的鞘翅槽物品（化妆栏或正身那件）。没有就不设。 */
     public static final ContextKey<ItemStack> WINGS = new ContextKey<>(Identifier.fromNamespaceAndPath(IbxLib.MODID, "elytra_curio_wings"));
+
+    /** 装备外观表，加渲染层时记下；{@link #drawsWings} 要查物品有没有鞘翅层。 */
+    private static @Nullable EquipmentAssetManager equipmentAssets;
 
     private ElytraCurioRendering() {}
 
@@ -88,7 +92,19 @@ public final class ElytraCurioRendering {
         return ItemStack.EMPTY;
     }
 
+    /**
+     * 这个生物背上这一帧画不画鞘翅槽里的鞘翅（条件同下面那一层；隐身连装备一起藏的情况不管，那时别的装备也不画）。
+     * 背上别的东西（盔甲的背部件）据此让开。
+     */
+    public static boolean drawsWings(LivingEntity entity) {
+        if (!(entity instanceof Player) || equipmentAssets == null) return false;
+        ItemStack shown = shownStack(entity);
+        return !shown.isEmpty() && hasWingsLayer(equipmentAssets, shown)
+                && !hasWingsLayer(equipmentAssets, entity.getItemBySlot(EquipmentSlot.CHEST));
+    }
+
     private static void onAddLayers(EntityRenderersEvent.AddLayers event) {
+        equipmentAssets = event.getContext().getEquipmentAssets();
         for (PlayerModelType type : event.getSkins()) {
             AvatarRenderer<AbstractClientPlayer> renderer = event.getPlayerRenderer(type);
             if (renderer != null) {

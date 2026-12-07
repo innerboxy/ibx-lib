@@ -1155,6 +1155,31 @@ Player Animation Library 播第一人称动作(比如 Better Combat 的攻击)�
 - **只管玩家**:摆动量取自玩家身上的原版披风状态,算法同原版。盔甲架、僵尸这些穿上时不动,保持模型里的样子。
 - **哪个部位都行**:骨骼挂在哪个部位骨骼下面,就跟着那一件画;一般挂在 `armorBody` 下面,跟着胸甲。
 
+### 背上的部件
+
+玩家背上还可能有鞘翅(饰品栏的[鞘翅槽](#鞘翅槽))和皮肤自带的披风,和盔甲背后的披风、翅膀叠在一起会互相穿插。所以背上同一时刻只画一样:把盔甲背后的东西放进胸甲模型里名叫 `armorBack` 的骨骼(`IbxGeoArmorRenderer.BACK_BONE`),该让开时它下面的东西整组不画。不用写代码,只要骨骼这样起名。
+
+- **搭法**:`armorBack` 是一根没有方块的空骨骼,挂在 `armorBody` 下面、轴心同 `armorBody`;背上的东西挂在它下面,比如 `armorBody > armorBack > sway_cape_0 > sway_cape_1 > sway_cape_2`。会摆的(`sway_`)、会浮动的(`float_`)照常动,不会动的硬件(背包、箭袋)也能放。
+- **放什么**:只放「背上有鞘翅时不该出现」的东西。背后的下摆、燕尾这些不挡鞘翅的留在 `armorBody` 下面,就一直画。
+- **谁让谁**:
+
+| 背上有什么 | 画哪个 |
+| --- | --- |
+| 鞘翅槽里的鞘翅(这一格在显示) | 鞘翅;盔甲的背部件和皮肤披风都不画 |
+| 盔甲的背部件 + 皮肤披风 | 盔甲的背部件;玩家开了「皮肤披风优先」时画皮肤披风 |
+| 只有其中一样 | 就画那一样 |
+
+- **皮肤披风优先**:每个玩家管自己的样子,在 选项 → 皮肤自定义 里改(客户端配置 [`preferSkinCape`](CONFIG.md),默认关)。改了会告诉服务端,别的玩家看他也按他的选择画。没有披风、或者在皮肤自定义里把披风关了的玩家,这个开关不起作用,照常画盔甲的背部件。
+- **换了 3D 模型的盔甲**([给已有的盔甲换 3D 模型](#给已有的盔甲换-3d-模型))同样算:换成的模型里有 `armorBack` 就按上面的规矩来。
+- 模型里没有 `armorBack` 的盔甲不受影响,皮肤披风照原版画。
+
+要自己判断(比如给别的画在背上的东西用),用 `ibx.lib.compat.geckolib.ArmorBackRendering`,只在客户端、装了 GeckoLib 时用:
+
+| 方法 | 说明 |
+| --- | --- |
+| `yields(entity)` | 这个生物背上这一帧是不是让给了鞘翅或皮肤披风(盔甲的背部件不该画)。 |
+| `hasBack(stack)` | 这件物品穿在胸甲栏时画出来的模型带不带 `armorBack`。 |
+
 ### 悬浮的小件
 
 模型里名字以 `float_` 开头的骨骼(`IbxGeoArmorRenderer.FLOAT_PREFIX`)会一直缓缓上下浮动,适合悬在身边、不挨着身子的东西(星片、符文、小球)。不用写代码,只要骨骼这样起名。
@@ -1351,7 +1376,7 @@ public class VampireFangItem extends IbxCurioItem {
 - **带滑翔组件的才能飞**:放进来的物品带 `minecraft:glider` 组件才能滑翔,原版鞘翅和照原版做的模组鞘翅都带;别的东西放进来只是占着格子。
 - **滑翔同原版**:在地上、骑着东西、飘浮、创造模式飞行时不能起飞;再掉一点耐久就坏的鞘翅不算(同原版,鞘翅不会真的碎掉)。
 - **掉耐久**:胸甲栏和鞘翅槽都有能用的鞘翅时,每次掉的耐久在它们里面随机挑一件扣,同原版身上有几件滑翔装备时的做法。经验修补照样修得到(Curios 自己处理)。
-- **外观**:鞘翅槽里的鞘翅画在玩家背上,画法同原版(附魔光效、皮肤自带的鞘翅图、披风图案都照原版),背上画了鞘翅就不画披风。这一格的化妆栏有东西就画化妆栏的,没有就看这一格的显示开关;胸甲栏已经有鞘翅时只画胸甲栏那件;隐身时按「隐身连装备一起藏」的配置一起藏。空格子的图标是 `ibx_lib:slot/empty_elytra_slot`(`assets/ibx_lib/textures/slot/empty_elytra_slot.png`)。
+- **外观**:鞘翅槽里的鞘翅画在玩家背上,画法同原版(附魔光效、皮肤自带的鞘翅图、披风图案都照原版),背上画了鞘翅就不画披风,3D 盔甲的[背部件](#背上的部件)也不画。这一格的化妆栏有东西就画化妆栏的,没有就看这一格的显示开关;胸甲栏已经有鞘翅时只画胸甲栏那件;隐身时按「隐身连装备一起藏」的配置一起藏。空格子的图标是 `ibx_lib:slot/empty_elytra_slot`(`assets/ibx_lib/textures/slot/empty_elytra_slot.png`)。
 - 只给玩家开这个槽位。槽位文件在 `data/ibx_lib/curios/slots/elytra.json`;代码在 `ibx.lib.compat.curios.ElytraCurioSlot`(槽位 id `SLOT`、`isGlider`、`usableElytras`、`canGlide`),接进原版滑翔判定的是 `ibx.lib.mixin.curios.LivingEntityElytraSlotMixin`,画在背上的是 `ibx.lib.compat.curios.client.ElytraCurioRendering`(披风让开靠 `CapeLayerMixin`),都只在装了 Curios 时加载。
 
 ---

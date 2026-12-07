@@ -1155,6 +1155,31 @@ Bones whose names start with `sway_` (`IbxGeoArmorRenderer.SWAY_PREFIX`) are tre
 - **Players only**: the sway values come from the player's vanilla cape state, using the vanilla formula. On armor stands, zombies and other mobs the cape stays as modeled.
 - **Any part**: the bones are drawn with whichever piece owns the part bone they hang under; usually that is `armorBody`, so the cape belongs to the chestplate.
 
+### Back pieces
+
+A player's back may also carry an elytra (from the curios [elytra slot](#elytra-slot)) and the cape that comes with their skin; drawn together with a cape or wings on the back of the armor, they clip through each other. So only one thing is drawn on the back at a time: put what the armor has on its back into a bone named `armorBack` (`IbxGeoArmorRenderer.BACK_BONE`) in the chestplate model, and everything under it is skipped when it has to give way. No code is needed, only the bone name.
+
+- **How to build it**: `armorBack` is an empty bone without cubes, placed under `armorBody` with the same pivot as `armorBody`; the back pieces hang under it, for example `armorBody > armorBack > sway_cape_0 > sway_cape_1 > sway_cape_2`. Swaying (`sway_`) and floating (`float_`) bones keep moving as usual, and rigid pieces (a backpack, a quiver) can go in as well.
+- **What goes in**: only things that should not show while an elytra is on the back. Coat tails and skirts at the back that do not get in the elytra's way stay under `armorBody` and are always drawn.
+- **Who gives way**:
+
+| On the back | What is drawn |
+| --- | --- |
+| An elytra in the elytra slot (with the slot shown) | The elytra; neither the armor's back pieces nor the skin cape |
+| Armor back pieces + a skin cape | The armor's back pieces; the skin cape if the player turned on "Prefer Skin Cape" |
+| Only one of them | That one |
+
+- **Prefer Skin Cape**: every player decides their own look, under Options → Skin Customization (client config [`preferSkinCape`](CONFIG_en.md), off by default). A change is sent to the server, so other players see that player the way they chose. For players without a cape, or with the cape turned off in Skin Customization, the toggle does nothing and the armor's back pieces are drawn as usual.
+- **Armor given a 3D model** ([Giving existing armor a 3D model](#giving-existing-armor-a-3d-model)) counts too: if the replacement model has `armorBack`, the same rules apply.
+- Armor whose model has no `armorBack` is unaffected, and the skin cape is drawn the vanilla way.
+
+To check this yourself (say, for something else drawn on the back), use `ibx.lib.compat.geckolib.ArmorBackRendering`, on the client and only with GeckoLib installed:
+
+| Method | Description |
+| --- | --- |
+| `yields(entity)` | Whether this entity's back is given to an elytra or the skin cape this frame (the armor's back pieces should not be drawn). |
+| `hasBack(stack)` | Whether the model drawn for this item in the chest slot has `armorBack`. |
+
 ### Floating pieces
 
 Bones whose names start with `float_` (`IbxGeoArmorRenderer.FLOAT_PREFIX`) bob slowly up and down all the time, which suits things that hover beside the body without touching it (shards, runes, orbs). No code is needed, only the bone names.
@@ -1351,7 +1376,7 @@ Rules:
 - **Only gliders fly**: an item in the slot glides only if it has the `minecraft:glider` component, which the vanilla elytra and modded elytra built the vanilla way have; anything else just sits in the slot.
 - **Gliding as in vanilla**: you can't take off on the ground, while riding, while levitating or while flying in creative; an elytra one point from breaking doesn't count (as in vanilla, an elytra never actually breaks).
 - **Durability**: with usable elytra in both the chest slot and the elytra slot, each durability tick picks one of them at random, the same way vanilla handles several glider items. Mending still repairs it (Curios handles that).
-- **Looks**: an elytra in the elytra slot is drawn on the player's back the vanilla way (enchantment glint, skin elytra textures and cape patterns included), and the cape is hidden while it is drawn. If the slot's cosmetic slot holds something, that is drawn instead; otherwise the slot's render toggle decides. With an elytra in the chest slot too, only the chest one is drawn; when invisible it is hidden along with other equipment per the hide-equipment-when-invisible config. The empty slot icon is `ibx_lib:slot/empty_elytra_slot` (`assets/ibx_lib/textures/slot/empty_elytra_slot.png`).
+- **Looks**: an elytra in the elytra slot is drawn on the player's back the vanilla way (enchantment glint, skin elytra textures and cape patterns included), and the cape is hidden while it is drawn, as are the [back pieces](#back-pieces) of 3D armor. If the slot's cosmetic slot holds something, that is drawn instead; otherwise the slot's render toggle decides. With an elytra in the chest slot too, only the chest one is drawn; when invisible it is hidden along with other equipment per the hide-equipment-when-invisible config. The empty slot icon is `ibx_lib:slot/empty_elytra_slot` (`assets/ibx_lib/textures/slot/empty_elytra_slot.png`).
 - The slot is only opened for players. The slot file is `data/ibx_lib/curios/slots/elytra.json`; the code is `ibx.lib.compat.curios.ElytraCurioSlot` (slot id `SLOT`, `isGlider`, `usableElytras`, `canGlide`), `ibx.lib.mixin.curios.LivingEntityElytraSlotMixin` hooks it into vanilla gliding, and `ibx.lib.compat.curios.client.ElytraCurioRendering` draws it on the back (`CapeLayerMixin` hides the cape); all of it is only loaded when Curios is installed.
 
 ---

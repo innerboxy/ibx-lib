@@ -38,6 +38,13 @@ public final class ClientConfig {
             .comment("震屏强度（砸地、爆炸时镜头抖动的幅度），1 = 正常，0 = 关掉。")
             .defineInRange("screenShake", 1.0D, 0.0D, 1.0D);
 
+    public static final ModConfigSpec.BooleanValue PREFER_SKIN_CAPE = BUILDER
+            .comment("穿着自带披风、翅膀这类背部件的 3D 盔甲、皮肤又有披风时，背上显示哪个，游戏里在 选项 → 皮肤自定义 里改。",
+                    "false = 显示盔甲的背部件，皮肤披风不画；",
+                    "true  = 显示皮肤披风，盔甲的背部件不画。",
+                    "这是你自己的样子：会告诉服务端，别的玩家看你也是这样。背上有鞘翅时两样都不画。")
+            .define("preferSkinCape", false);
+
     public static final ModConfigSpec.DoubleValue SPELL_WHEEL_SCALE = BUILDER
             .comment("法术轮盘的大小倍数，以\"刚好放得下 16×16 图标\"为 1。",
                     "屏幕放不下时自动缩小，但不会小于 1。")
