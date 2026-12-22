@@ -8,7 +8,7 @@
 
 ## 1. 简介
 
-本模组注册了一些属性(`ibx.lib.registry.AttributeRegistry`),远程、暴击、法术、法力、召唤物、坐骑的数值都从它们读。
+本模组注册了一些属性(`ibx.lib.registry.AttributeRegistry`),远程、暴击、法术、法力、召唤物、坐骑、刷扫的数值都从它们读。
 
 - **全部生物都有**:玩家、原版生物、其他模组的生物都自动挂上这些属性,装备和药水效果对它们的加减对谁都生效。
 - **全部同步到客户端**:tooltip、HUD、属性面板和客户端预测都能直接读。
@@ -44,10 +44,12 @@
 | `ibx_lib:max_summons` | `MAX_SUMMONS` | 召唤物上限 | 1 | 0~1024 | 同时在场的召唤物最多占几个名额(见 [召唤物](SUMMON.md))。 |
 | `ibx_lib:mount_speed` | `MOUNT_SPEED` | 坐骑移速 | 0 | -1~1024 | 挂在骑手身上:骑手操控的坐骑移动速度按基础值加成的比例(+0.15 → +15%)。-1 为坐骑走不动。 |
 | `ibx_lib:mount_jump_strength` | `MOUNT_JUMP_STRENGTH` | 坐骑跳跃力 | 0 | -1~1024 | 挂在骑手身上:骑手操控的坐骑跳跃力按基础值加成的比例。马类蓄力跳得更高,骆驼冲刺往上蹿得更高。 |
+| `ibx_lib:brush_speed` | `BRUSH_SPEED` | 刷扫速度 | 1 | 0.1~1024 | 用刷子刷扫的快慢:两次刷扫的间隔 = 10 tick ÷ 本值。每 tick 最多刷一下,大于 10 不再变快。加成建议用 `add_multiplied_base`。 |
 
 - 法力的读写见 [法术系统](SPELL.md),这里只列属性。
 - 本模组还把原版的 `attack_damage`、`attack_knockback`、`knockback_resistance` 标成了同步:原版不同步这三个,客户端只能读到基础值,属性面板拿剑、穿甲也不变。
 - 坐骑的两个属性在服务端每 tick 结算(`ibx.lib.event.MountHandler`):坐骑有操控它的骑手(`getControllingPassenger`,马要装鞍、猪要拿胡萝卜钓竿这些按原版规矩)时,把骑手的值换成坐骑原版 `movement_speed` / `jump_strength` 上的一个 `add_multiplied_base` 临时修饰符(id 同属性 id),没人操控或值为 0 时摘掉。下马、换装备都在下一 tick 跟上;同一头坐骑上的其他乘客不算。原版骑着走的坐骑(马类、骆驼、猪、炽足兽、鹦鹉螺)都按 `movement_speed` 算速度,快乐恶魂飞行看 `flying_speed`,不受坐骑移速影响。
+- 刷扫速度对原版刷子和继承 `BrushItem` 的刷子都生效:粒子、音效、第一人称动作跟着变快,可疑的沙子 / 沙砾的冷却也按它缩短(原版固定 10 tick 刷一下、刷 10 下出东西)。刷得慢时,方块停手后开始回退的时间会放长,两下之间不会退进度。刷犰狳是一次性的,不受影响。自己写的刷子可以用 `ibx.lib.api.BrushApi` 读节奏。
 
 ---
 

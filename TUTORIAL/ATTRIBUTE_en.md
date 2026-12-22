@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-The mod registers some attributes (`ibx.lib.registry.AttributeRegistry`). Ranged combat, critical strikes, spells, mana, summons and mounts all read their numbers from them.
+The mod registers some attributes (`ibx.lib.registry.AttributeRegistry`). Ranged combat, critical strikes, spells, mana, summons, mounts and brushing all read their numbers from them.
 
 - **Every living entity has them**: players, vanilla mobs and other mods' mobs get these attributes automatically, so modifiers from gear and mob effects work on anyone.
 - **All synced to the client**: tooltips, the HUD, the attribute panel and client-side prediction can read them directly.
@@ -44,10 +44,12 @@ Reference an attribute with `AttributeRegistry.XXX` (a `DeferredHolder<Attribute
 | `ibx_lib:max_summons` | `MAX_SUMMONS` | Max Summons | 1 | 0–1024 | How many slots your summons may occupy at once (see [Summons](SUMMON_en.md)). |
 | `ibx_lib:mount_speed` | `MOUNT_SPEED` | Mount Speed | 0 | -1–1024 | Goes on the rider: a ratio added to the base movement speed of the mount the rider controls (+0.15 → +15%). -1 means the mount can't move. |
 | `ibx_lib:mount_jump_strength` | `MOUNT_JUMP_STRENGTH` | Mount Jump Strength | 0 | -1–1024 | Goes on the rider: a ratio added to the base jump strength of the mount the rider controls. Horses jump higher when charged; camels rise higher when dashing. |
+| `ibx_lib:brush_speed` | `BRUSH_SPEED` | Brush Speed | 1 | 0.1–1024 | How fast a brush is used: the interval between two strokes = 10 ticks ÷ this value. At most one stroke per tick, so values above 10 are no faster. Use `add_multiplied_base` for bonuses. |
 
 - Reading and writing mana is covered in [Spell system](SPELL_en.md); only the attributes are listed here.
 - The mod also marks vanilla `attack_damage`, `attack_knockback` and `knockback_resistance` as synced: vanilla doesn't sync these three, so the client could only read base values and the attribute panel wouldn't change when you hold a sword or wear armor.
 - The two mount attributes are settled every tick on the server (`ibx.lib.event.MountHandler`): while a mount has a rider controlling it (`getControllingPassenger`, following vanilla rules such as a saddled horse or a pig steered with a carrot on a stick), the rider's value becomes one transient `add_multiplied_base` modifier (id = the attribute id) on the mount's vanilla `movement_speed` / `jump_strength`; it is removed when nobody controls the mount or the value is 0. Dismounting and gear changes catch up on the next tick; other passengers on the same mount don't count. Every vanilla mount you ride on the ground (horses, camels, pigs, striders, nautiluses) uses `movement_speed` for its speed; the happy ghast flies by `flying_speed` and isn't affected by Mount Speed.
+- Brush speed works on the vanilla brush and on any brush extending `BrushItem`: particles, sounds and the first-person motion speed up with it, and so does the cooldown of suspicious sand / gravel (vanilla is fixed at one stroke per 10 ticks and 10 strokes to finish). When brushing slowly, the block waits longer before it starts reverting, so no progress is lost between two strokes. Brushing an armadillo is a single action and is not affected. Custom brushes can read the timing from `ibx.lib.api.BrushApi`.
 
 ---
 

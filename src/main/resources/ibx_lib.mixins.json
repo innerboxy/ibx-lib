@@ -6,6 +6,8 @@
   "mixins": [
     "AbstractSkeletonMixin",
     "BowItemMixin",
+    "BrushItemMixin",
+    "BrushableBlockEntityMixin",
     "CrossbowItemMixin",
     "CrossbowMobMixin",
     "DrownedMixin",
@@ -26,8 +28,13 @@
     "ControlsScreenMixin",
     "CreativeModeInventoryScreenAccessor",
     "FlameFeatureRendererMixin",
-    "MinecraftMixin"
+    "ItemInHandRendererMixin",
+    "MinecraftMixin",
+    "UseCycleMixin"
   ],
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
   "injectors": {
     "defaultRequire": 1
   }

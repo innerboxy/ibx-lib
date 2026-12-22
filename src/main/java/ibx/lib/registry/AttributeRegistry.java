@@ -303,6 +303,19 @@ public final class AttributeRegistry {
                             1024.0D  // 最大值
                     ).setSyncable(true));
 
+    /**
+     * 刷扫速度 Brush Speed：{@code 两次刷扫的间隔 = 10 tick ÷ 本值}，口径同 {@link #DRAW_SPEED}。每 tick 最多刷一下，所以大于 10 不再变快。
+     * 结算见 {@link ibx.lib.api.BrushApi}。
+     */
+    public static final DeferredHolder<Attribute, Attribute> BRUSH_SPEED =
+            ATTRIBUTES.register("brush_speed",
+                    () -> new RangedAttribute(
+                            "attribute.name." + IbxLib.MODID + ".brush_speed",
+                            1.0D,    // 默认值
+                            0.1D,    // 最小值
+                            1024.0D  // 最大值
+                    ).setSyncable(true));
+
     public static void register(IEventBus modEventBus) {
         ATTRIBUTES.register(modEventBus);
         modEventBus.addListener(AttributeRegistry::attachToLivingEntities);

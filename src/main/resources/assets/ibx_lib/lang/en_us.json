@@ -13,6 +13,7 @@
   "attribute.name.ibx_lib.max_summons": "Max Summons",
   "attribute.name.ibx_lib.mount_speed": "Mount Speed",
   "attribute.name.ibx_lib.mount_jump_strength": "Mount Jump Strength",
+  "attribute.name.ibx_lib.brush_speed": "Brush Speed",
   "attribute.name.ibx_lib.mana_regeneration": "Mana Regeneration",
   "attribute.name.ibx_lib.mana_cost_multiplier": "Mana Cost Multiplier",
   "attribute.name.ibx_lib.spell_power": "Spell Power",

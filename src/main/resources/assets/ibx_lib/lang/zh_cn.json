@@ -13,6 +13,7 @@
   "attribute.name.ibx_lib.max_summons": "召唤物上限",
   "attribute.name.ibx_lib.mount_speed": "坐骑移速",
   "attribute.name.ibx_lib.mount_jump_strength": "坐骑跳跃力",
+  "attribute.name.ibx_lib.brush_speed": "刷扫速度",
   "attribute.name.ibx_lib.mana_regeneration": "法力回复效率",
   "attribute.name.ibx_lib.mana_cost_multiplier": "法力消耗倍率",
   "attribute.name.ibx_lib.spell_power": "法术强度",
