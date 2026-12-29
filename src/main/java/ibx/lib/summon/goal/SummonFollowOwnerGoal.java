@@ -1,6 +1,6 @@
 package ibx.lib.summon.goal;
 
-import ibx.lib.api.SummonApi;
+import ibx.lib.summon.SummonApi;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;

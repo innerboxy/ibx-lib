@@ -17,7 +17,7 @@ import java.util.UUID;
  * <ul>
  *   <li>到期时刻是绝对世界时刻（同法术冷却），-1 = 常驻。</li>
  *   <li>存盘：跨维度搬运时随实体数据一起复制过去，读档后照常认主人。不同步客户端。</li>
- *   <li>读写请走 {@link ibx.lib.api.SummonApi}。</li>
+ *   <li>读写请走 {@link SummonApi}。</li>
  * </ul>
  */
 public final class SummonData {

@@ -125,7 +125,7 @@ public final class ClientConfig {
             .define("attributePanelShowNames", true);
 
     public static final ModConfigSpec.BooleanValue ATTRIBUTE_PANEL_GROUP_BY_MOD = BUILDER
-            .comment("属性面板：是否按模组分组（原版、酒馆轶事、其他模组各一组，带组名）；false = 不分组排成一列。")
+            .comment("属性面板：是否按模组分组（原版、ibx库、其他模组各一组，带组名）；false = 不分组排成一列。")
             .define("attributePanelGroupByMod", false);
 
     public static final ModConfigSpec.BooleanValue ATTRIBUTE_PANEL_HIDE_DEFAULT = BUILDER

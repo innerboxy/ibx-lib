@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 客户端：地面预警（{@link ibx.lib.api.GroundWarnings}）。收到就记下来（连同收到时的世界时间），到点自己删，收到撤掉的包提前删；
+ * 客户端：地面预警（{@link ibx.lib.fx.GroundWarnings}）。收到就记下来（连同收到时的世界时间），到点自己删，收到撤掉的包提前删；
  * 用 {@link GroundShapes} 画，和目标选择读条时的提示同一套样子。不跟「显示敌方生物的提示」开关走。
  *
  * <p>整个世界一起画：抽取世界渲染状态时把网格算好，提交自定义几何时画出来（同目标选择的提示）。</p>

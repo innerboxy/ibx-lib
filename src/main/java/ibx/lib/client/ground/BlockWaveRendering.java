@@ -27,7 +27,7 @@ import java.util.Iterator;
 import java.util.List;
 
 /**
- * 客户端：地面起伏（{@link ibx.lib.api.BlockWave}）。收到一道浪就把扇形里每一列的地表方块（连同上面的草、花、雪层；指定了方块就画成那种方块）记下来，
+ * 客户端：地面起伏（{@link ibx.lib.fx.BlockWave}）。收到一道浪就把扇形里每一列的地表方块（连同上面的草、花、雪层；指定了方块就画成那种方块）记下来，
  * 浪推到那一列时它正好弹到最高、前后按重力起落；画的是那一列方块的一份副本（同原版下落方块的画法），真方块不动。
  * 浪的节奏和服务端一样：离起点 {@code startRadius + speed × 过了几 tick}，从收到那一刻起算。
  *

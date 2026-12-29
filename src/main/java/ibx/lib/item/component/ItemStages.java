@@ -1,4 +1,4 @@
-package ibx.lib.api;
+package ibx.lib.item.component;
 
 import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
@@ -31,7 +31,7 @@ import java.util.Optional;
  * 强化等级、切换形态都用它，只有开和关两种状态的就用 0 和 1。名字用自己模组的命名空间，定义成常量（写错名字不会报错，只会读出 0）。
  *
  * <p>上限不存在物品上，由调用处传。全部回到 0 后组件也去掉（限时停在 0、之后还要变的留着）。存盘、同步给客户端，变了不触发换手动画。
- * 读写走这里的静态方法，在服务端写。到了第几阶段加属性见 {@link ibx.lib.item.general.ItemStateAttributes}；
+ * 读写走这里的静态方法，在服务端写。到了第几阶段加属性见 {@link ItemStateAttributes}；
  * 一直在变、要记时刻的数用 {@link ItemCounters}。</p>
  *
  * <p>阶段默认一直留着；用 {@link #setFor} 设的带限时，到点回到指定的阶段，没指定就回到上一阶段。到点由服务端每 tick 检查：玩家的背包、装备和饰品栏，

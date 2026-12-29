@@ -29,9 +29,9 @@ This mod provides a set of item base classes. Other mods use them directly or ex
 | Elytra that also glide from a curio slot | add slots to the Curios slot `elytra` (0 by default) | [8](#elytra-slot) |
 | Set bonuses (armor, held items and curios counted as pieces) | `ibx.lib.gearset.GearSet`, `GearSets` | [11](#11-gear-sets) |
 | The legendary and mythic rarity tiers | `ibx.lib.item.general.IbxRarities` | [10](#rarity) |
-| Keep counts on an item (how many it swallowed, which hit of a combo...) | `ibx.lib.api.ItemCounters` | [10](#item-counters) |
-| Stages on an item (upgrade level, current form, awakened or not) | `ibx.lib.api.ItemStages` | [10](#item-stages) |
-| Attributes that follow stages | `ibx.lib.item.general.ItemStateAttributes` | [10](#attributes-that-follow-stages) |
+| Keep counts on an item (how many it swallowed, which hit of a combo...) | `ibx.lib.item.component.ItemCounters` | [10](#item-counters) |
+| Stages on an item (upgrade level, current form, awakened or not) | `ibx.lib.item.component.ItemStages` | [10](#item-stages) |
+| Attributes that follow stages | `ibx.lib.item.component.ItemStateAttributes` | [10](#attributes-that-follow-stages) |
 | A damage type for ranged attacks that are not arrows (bullets, throwing knives...) | `ibx.lib.registry.RangedDamageTypeRegistry` | [3](#ranged-damage-types) |
 | Telling whether a hit is melee | the damage type tag `TagRegistry.IS_MELEE` | [2](#melee-damage-types) |
 
@@ -1444,7 +1444,7 @@ Vanilla components the base classes use:
 
 ### Item counters
 
-`ibx.lib.api.ItemCounters` keeps counts on an item stack, stored in the `ibx_lib:counters` component. One item can keep several counts at once, each under its own name (`Identifier`) and independent of the others; each stores the count and the game time it was last counted.
+`ibx.lib.item.component.ItemCounters` keeps counts on an item stack, stored in the `ibx_lib:counters` component. One item can keep several counts at once, each under its own name (`Identifier`) and independent of the others; each stores the count and the game time it was last counted.
 
 ```java
 public class ComboSwordItem extends IbxSwordItem {
@@ -1487,7 +1487,7 @@ public class ComboSwordItem extends IbxSwordItem {
 
 ### Item stages
 
-`ibx.lib.api.ItemStages` keeps which stage an item is at, 0 if never set. Stages are kept by name like counters, so one item can have several. Use it for upgrade levels and switchable forms; for something that is only on or off (awakened or not), use 0 and 1, and `cycle(stack, name, 2)` flips it. For numbers that keep changing and need a time, use `ItemCounters`.
+`ibx.lib.item.component.ItemStages` keeps which stage an item is at, 0 if never set. Stages are kept by name like counters, so one item can have several. Use it for upgrade levels and switchable forms; for something that is only on or off (awakened or not), use 0 and 1, and `cycle(stack, name, 2)` flips it. For numbers that keep changing and need a time, use `ItemCounters`.
 
 | Method | Description |
 | --- | --- |
@@ -1519,7 +1519,7 @@ ItemStages.setFor(stack, TEMPER, 0, 200, now, 3);    // sealed for 10 seconds, t
 
 ### Attributes that follow stages
 
-`ibx.lib.item.general.ItemStateAttributes` declares, when an item is registered, which attributes a stage adds once reached. When a stage changes, the holder's attributes and the tooltip follow by themselves; the item does nothing.
+`ibx.lib.item.component.ItemStateAttributes` declares, when an item is registered, which attributes a stage adds once reached. When a stage changes, the holder's attributes and the tooltip follow by themselves; the item does nothing.
 
 This sword goes up a stage every 10 kills, hits harder at each stage, and also gains critical chance at stage 3:
 

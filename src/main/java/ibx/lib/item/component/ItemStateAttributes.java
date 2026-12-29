@@ -1,10 +1,10 @@
-package ibx.lib.item.general;
+package ibx.lib.item.component;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import ibx.lib.IbxLib;
-import ibx.lib.api.ItemStages;
+import ibx.lib.item.general.IbxItemComponents;
 import ibx.lib.registry.DataComponentRegistry;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;

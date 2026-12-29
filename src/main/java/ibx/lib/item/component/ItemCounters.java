@@ -1,4 +1,4 @@
-package ibx.lib.api;
+package ibx.lib.item.component;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;

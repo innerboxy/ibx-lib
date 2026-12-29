@@ -11,7 +11,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * 一道地面起伏（服务端 → 附近的玩家，{@link ibx.lib.api.BlockWave} 发）：从 {@code from} 朝 {@code yaw} 往外推的扇形浪。
+ * 一道地面起伏（服务端 → 附近的玩家，{@link ibx.lib.fx.BlockWave} 发）：从 {@code from} 朝 {@code yaw} 往外推的扇形浪。
  * 客户端收到后按收到那一刻的世界时间开始，照同样的节奏自己算、自己画（{@code client.ground.BlockWaveRendering}）。
  *
  * @param from        浪的起点（贴在地面上）

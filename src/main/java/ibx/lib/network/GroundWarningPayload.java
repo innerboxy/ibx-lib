@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 地面预警（服务端 → 附近的玩家，{@link ibx.lib.api.GroundWarnings} 发）：地上标一块范围 {@code duration} tick，
+ * 地面预警（服务端 → 附近的玩家，{@link ibx.lib.fx.GroundWarnings} 发）：地上标一块范围 {@code duration} tick，
  * 客户端按收到那一刻的世界时间到点自己删（{@code client.ground.GroundWarningRendering}）。{@code duration} ≤ 0 是「把这个 id 撤掉」。
  *
  * @param id       这一块预警的编号（撤掉时用）

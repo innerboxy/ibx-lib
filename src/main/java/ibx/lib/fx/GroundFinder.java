@@ -1,4 +1,4 @@
-package ibx.lib.api;
+package ibx.lib.fx;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

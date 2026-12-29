@@ -1,9 +1,9 @@
 package ibx.lib.gearset;
 
-import ibx.lib.api.SummonApi;
 import ibx.lib.api.event.SpellCastEvent;
 import ibx.lib.api.event.SummonEvent;
 import ibx.lib.registry.AttachmentRegistry;
+import ibx.lib.summon.SummonApi;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

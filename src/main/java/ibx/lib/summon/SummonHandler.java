@@ -1,6 +1,5 @@
 package ibx.lib.summon;
 
-import ibx.lib.api.SummonApi;
 import ibx.lib.api.event.SpellListEvent;
 import ibx.lib.registry.AttachmentRegistry;
 import ibx.lib.registry.SpellRegistry;

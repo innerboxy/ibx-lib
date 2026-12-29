@@ -22,7 +22,7 @@ Where things are:
 
 | Location | What |
 | --- | --- |
-| `ibx.lib.api.SummonApi` | Entry point: summoning, dismissing, queries, owner transfer, marked target, stat snapshots, spawn positions (see [4](#4-summonapi)) |
+| `ibx.lib.summon.SummonApi` | Entry point: summoning, dismissing, queries, owner transfer, marked target, stat snapshots, spawn positions (see [4](#4-summonapi)) |
 | `ibx.lib.summon.Summoned` | Interface implemented by summon entities (see [5](#5-summon-entities)) |
 | `ibx.lib.summon.goal` | AI goals for summons (see [6](#6-ai-goals)) |
 | `ibx.lib.summon.SummonSpell` | Base class for summoning spells: how many per cast, slots each, slot check before casting (see [7](#7-summoning-spells)) |
@@ -224,7 +224,7 @@ A summon's strength is fixed at the moment it is summoned: the spell computes va
 
 ## 4. SummonApi
 
-`ibx.lib.api.SummonApi`, all static methods. Methods that change things only act on the server. On the client, summon data isn't synced, so `data` / `isSummon` / `ownerId` find nothing there (see [9](#9-attachments)).
+`ibx.lib.summon.SummonApi`, all static methods. Methods that change things only act on the server. On the client, summon data isn't synced, so `data` / `isSummon` / `ownerId` find nothing there (see [9](#9-attachments)).
 
 **Queries**
 

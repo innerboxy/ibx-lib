@@ -19,9 +19,9 @@ import java.util.UUID;
  *
  * <ul>
  *   <li>名单存盘（生物当主人时和召唤物一起存进世界）；标记目标不存盘。名单只同步给主人自己（轮盘按它决定显不显示「解散召唤物」），
- *       名单一变由 {@link ibx.lib.api.SummonApi} 发同步。</li>
+ *       名单一变由 {@link SummonApi} 发同步。</li>
  *   <li>名单里有、世界里找不到的条目在查询时顺手清掉；召唤物发现自己不在主人名单里就消散。</li>
- *   <li>读写请走 {@link ibx.lib.api.SummonApi}。</li>
+ *   <li>读写请走 {@link SummonApi}。</li>
  * </ul>
  */
 public final class OwnerSummons {
@@ -86,13 +86,13 @@ public final class OwnerSummons {
         return false;
     }
 
-    /** 加到名单末尾。只给 {@link ibx.lib.api.SummonApi} 用。 */
-    public void add(UUID id, int cost) {
+    /** 加到名单末尾。只给 {@link SummonApi} 用。 */
+    void add(UUID id, int cost) {
         this.entries.add(new Entry(id, cost));
     }
 
-    /** 从名单里划掉，返回原来在不在。只给 {@link ibx.lib.api.SummonApi} 用。 */
-    public boolean remove(UUID id) {
+    /** 从名单里划掉，返回原来在不在。只给 {@link SummonApi} 用。 */
+    boolean remove(UUID id) {
         return this.entries.removeIf(e -> e.id().equals(id));
     }
 
@@ -105,8 +105,8 @@ public final class OwnerSummons {
         return this.markedAt;
     }
 
-    /** 只给 {@link ibx.lib.api.SummonApi} 用。 */
-    public void setMarked(@Nullable UUID marked, long time) {
+    /** 只给 {@link SummonApi} 用。 */
+    void setMarked(@Nullable UUID marked, long time) {
         this.marked = marked;
         this.markedAt = time;
     }
@@ -117,7 +117,7 @@ public final class OwnerSummons {
     }
 
     /** 只给召唤物框架用。 */
-    public void setOverSince(long time) {
+    void setOverSince(long time) {
         this.overSince = time;
     }
 }

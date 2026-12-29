@@ -269,7 +269,7 @@ public final class AttributeRegistry {
 
     /**
      * 召唤物上限 Max Summons：同时在场的召唤物最多占几个名额（每只占几个由召唤法术定），超了让最早召唤的消散。
-     * 结算见 {@link ibx.lib.api.SummonApi}。
+     * 结算见 {@link ibx.lib.summon.SummonApi}。
      */
     public static final DeferredHolder<Attribute, Attribute> MAX_SUMMONS =
             ATTRIBUTES.register("max_summons",

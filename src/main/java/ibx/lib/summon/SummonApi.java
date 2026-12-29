@@ -1,15 +1,10 @@
-package ibx.lib.api;
+package ibx.lib.summon;
 
 import ibx.lib.IbxLib;
 import ibx.lib.api.event.SummonEvent;
 import ibx.lib.registry.AttachmentRegistry;
 import ibx.lib.registry.AttributeRegistry;
 import ibx.lib.spell.Spell;
-import ibx.lib.summon.OwnerSummons;
-import ibx.lib.summon.SummonData;
-import ibx.lib.summon.SummonSpell;
-import ibx.lib.summon.Summoned;
-import ibx.lib.summon.UnsummonReason;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -58,7 +53,7 @@ import java.util.function.Predicate;
  *   <li><b>击杀归属</b>：主人是玩家时，召唤物打死的生物算主人杀的（经验、玩家击杀掉落、统计）。</li>
  *   <li><b>换主人</b>：{@link #transferOwner} 把召唤物转给别人（策反），占新主人的名额，名额不够就转不了。</li>
  * </ul>
- * 生命周期、友伤、标记、击杀归属的事件监听在 {@code ibx.lib.summon.SummonHandler}。
+ * 生命周期、友伤、标记、击杀归属的事件监听在 {@code SummonHandler}。
  */
 public final class SummonApi {
     private SummonApi() {}

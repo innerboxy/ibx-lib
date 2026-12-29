@@ -29,9 +29,9 @@
 | 鞘翅放在饰品栏里也能滑翔 | 给 Curios 槽位 `elytra` 加格数(默认 0 格) | [8](#鞘翅槽) |
 | 套装效果(盔甲、手持物、饰品凑件数) | `ibx.lib.gearset.GearSet`、`GearSets` | [11](#11-套装) |
 | 传说、神话两档稀有度 | `ibx.lib.item.general.IbxRarities` | [10](#稀有度) |
-| 在物品上记数(吞了几个、打到第几下……) | `ibx.lib.api.ItemCounters` | [10](#物品计数) |
-| 物品上的阶段(强化到几、现在哪个形态、觉醒没有) | `ibx.lib.api.ItemStages` | [10](#物品阶段) |
-| 阶段变了属性跟着变 | `ibx.lib.item.general.ItemStateAttributes` | [10](#跟着变的属性) |
+| 在物品上记数(吞了几个、打到第几下……) | `ibx.lib.item.component.ItemCounters` | [10](#物品计数) |
+| 物品上的阶段(强化到几、现在哪个形态、觉醒没有) | `ibx.lib.item.component.ItemStages` | [10](#物品阶段) |
+| 阶段变了属性跟着变 | `ibx.lib.item.component.ItemStateAttributes` | [10](#跟着变的属性) |
 | 不是箭的远程攻击(子弹、飞刀……)的伤害类型 | `ibx.lib.registry.RangedDamageTypeRegistry` | [3](#远程伤害类型) |
 | 判断一下伤害是不是近战 | 伤害类型标签 `TagRegistry.IS_MELEE` | [2](#近战伤害类型) |
 
@@ -1444,7 +1444,7 @@ public class VampireFangItem extends IbxCurioItem {
 
 ### 物品计数
 
-`ibx.lib.api.ItemCounters` 在物品栈上记数,存在 `ibx_lib:counters` 组件里。一件物品可以同时记好几种数,每种一个名字(`Identifier`),互不影响;每种存「数到几」和「最后一次记数的游戏时刻」。
+`ibx.lib.item.component.ItemCounters` 在物品栈上记数,存在 `ibx_lib:counters` 组件里。一件物品可以同时记好几种数,每种一个名字(`Identifier`),互不影响;每种存「数到几」和「最后一次记数的游戏时刻」。
 
 ```java
 public class ComboSwordItem extends IbxSwordItem {
@@ -1487,7 +1487,7 @@ public class ComboSwordItem extends IbxSwordItem {
 
 ### 物品阶段
 
-`ibx.lib.api.ItemStages` 记物品现在第几阶段,没记过是 0。和计数一样按名字分开,一件物品可以有好几种。强化等级、切换形态都用它;只有开和关两种状态的(觉醒了没有)用 0 和 1,`cycle(stack, name, 2)` 就是来回切。一直在变、要记时刻的数用 `ItemCounters`。
+`ibx.lib.item.component.ItemStages` 记物品现在第几阶段,没记过是 0。和计数一样按名字分开,一件物品可以有好几种。强化等级、切换形态都用它;只有开和关两种状态的(觉醒了没有)用 0 和 1,`cycle(stack, name, 2)` 就是来回切。一直在变、要记时刻的数用 `ItemCounters`。
 
 | 方法 | 说明 |
 | --- | --- |
@@ -1519,7 +1519,7 @@ ItemStages.setFor(stack, TEMPER, 0, 200, now, 3);    // 封住 10 秒,然后恢�
 
 ### 跟着变的属性
 
-`ibx.lib.item.general.ItemStateAttributes` 在注册物品时登记「到了第几阶段加什么属性」。阶段一变,拿着它的生物的属性和说明框自动跟着变,物品自己不用管。
+`ibx.lib.item.component.ItemStateAttributes` 在注册物品时登记「到了第几阶段加什么属性」。阶段一变,拿着它的生物的属性和说明框自动跟着变,物品自己不用管。
 
 下面这把剑每杀 10 个升一阶段,阶段越高攻击越高,升满 3 阶段时再加暴击率:
 

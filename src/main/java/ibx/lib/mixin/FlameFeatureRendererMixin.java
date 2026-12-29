@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * 实体身上烧的是换色的火（{@link ibx.lib.api.CustomFire}）时，第三人称火苗的两张贴图换成那种火的。
+ * 实体身上烧的是换色的火（{@link ibx.lib.fx.CustomFire}）时，第三人称火苗的两张贴图换成那种火的。
  * 原版在 {@code renderFlame} 开头从图集取 fire_0、fire_1，这里按调用顺序（ordinal 0、1）换掉；没换色时原样返回。
  */
 @Mixin(FlameFeatureRenderer.class)

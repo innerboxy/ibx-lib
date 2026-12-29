@@ -8,7 +8,7 @@
 
 ## 1. Overview
 
-Four purely visual effects with no gameplay resolution of their own, all in the `ibx.lib.api` package and each one line to call on the server:
+Four purely visual effects with no gameplay resolution of their own, all in the `ibx.lib.fx` package and each one line to call on the server:
 
 | Effect | Class | What it draws |
 | --- | --- | --- |

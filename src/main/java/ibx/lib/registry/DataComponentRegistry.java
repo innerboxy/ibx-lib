@@ -2,9 +2,9 @@ package ibx.lib.registry;
 
 import com.mojang.serialization.Codec;
 import ibx.lib.IbxLib;
-import ibx.lib.api.ItemCounters;
-import ibx.lib.api.ItemStages;
-import ibx.lib.item.general.ItemStateAttributes;
+import ibx.lib.item.component.ItemCounters;
+import ibx.lib.item.component.ItemStages;
+import ibx.lib.item.component.ItemStateAttributes;
 import ibx.lib.spell.Spell;
 import ibx.lib.spell.SpellRegistries;
 import net.minecraft.core.Holder;

@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 客户端：震屏（{@link ibx.lib.api.ScreenShake}）。收到一次就记下强度和开始时刻；算镜头角度时把还没结束的几次叠起来，
+ * 客户端：震屏（{@link ibx.lib.fx.ScreenShake}）。收到一次就记下强度和开始时刻；算镜头角度时把还没结束的几次叠起来，
  * 在偏航、俯仰、翻滚上加几道不同频率的正弦抖动（看着不像有规律的来回摆），强度随时间按平方减弱。
  *
  * <p>只改这一帧镜头的角度，不改玩家的朝向，准星指的地方不变。强度乘客户端配置 {@code screenShake}（0 = 关）。</p>

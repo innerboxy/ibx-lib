@@ -1,4 +1,4 @@
-package ibx.lib.api;
+package ibx.lib.fx;
 
 import ibx.lib.registry.AttachmentRegistry;
 import net.minecraft.resources.Identifier;

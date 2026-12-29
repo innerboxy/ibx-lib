@@ -22,7 +22,7 @@
 
 | 位置 | 内容 |
 | --- | --- |
-| `ibx.lib.api.SummonApi` | 入口:召唤、离场、查询、换主人、标记目标、身板快照、找落点(见 [4](#4-summonapi)) |
+| `ibx.lib.summon.SummonApi` | 入口:召唤、离场、查询、换主人、标记目标、身板快照、找落点(见 [4](#4-summonapi)) |
 | `ibx.lib.summon.Summoned` | 召唤物实体实现的接口(见 [5](#5-召唤物实体)) |
 | `ibx.lib.summon.goal` | 召唤物的 AI 目标(见 [6](#6-ai-目标)) |
 | `ibx.lib.summon.SummonSpell` | 召唤法术的基类:一次召几只、每只占几个名额,放之前查名额(见 [7](#7-召唤法术)) |
@@ -224,7 +224,7 @@ SummonApi.summon(boss, minion, null, 0, 1);
 
 ## 4. SummonApi
 
-`ibx.lib.api.SummonApi`,全是静态方法。会改东西的方法只在服务端生效;在客户端,召唤物数据不同步,`data` / `isSummon` / `ownerId` 查不到东西(见 [9](#9-附加数据))。
+`ibx.lib.summon.SummonApi`,全是静态方法。会改东西的方法只在服务端生效;在客户端,召唤物数据不同步,`data` / `isSummon` / `ownerId` 查不到东西(见 [9](#9-附加数据))。
 
 **查询**
 

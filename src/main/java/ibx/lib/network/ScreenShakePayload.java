@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * 一次震屏（服务端 → 玩家，{@link ibx.lib.api.ScreenShake} 发）。客户端收到后从那一刻起抖 {@code duration} tick、越来越弱
+ * 一次震屏（服务端 → 玩家，{@link ibx.lib.fx.ScreenShake} 发）。客户端收到后从那一刻起抖 {@code duration} tick、越来越弱
  * （{@code client.ScreenShakeRendering}）。
  *
  * @param center   震源（世界坐标）；radius 不大于 0 时不用

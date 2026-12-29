@@ -96,7 +96,7 @@ public final class AttachmentRegistry {
                             .build());
 
     /**
-     * 实体身上烧的是哪种火（贴图基础名，见 {@link ibx.lib.api.CustomFire}）；没有 = 原版火。
+     * 实体身上烧的是哪种火（贴图基础名，见 {@link ibx.lib.fx.CustomFire}）；没有 = 原版火。
      * 存盘（着火时间本来就存盘）；同步给所有看得见它的玩家，客户端据此换身上和屏幕上的火。
      */
     public static final Supplier<AttachmentType<Identifier>> FIRE_LOOK =
@@ -117,7 +117,7 @@ public final class AttachmentRegistry {
                             .build());
 
     /**
-     * 召唤物身上的框架数据（主人、法术、名额、到期时刻）。读写请走 {@link ibx.lib.api.SummonApi}。
+     * 召唤物身上的框架数据（主人、法术、名额、到期时刻）。读写请走 {@link ibx.lib.summon.SummonApi}。
      * 存盘（跨维度搬运时随实体数据复制）；不同步。
      */
     public static final Supplier<AttachmentType<SummonData>> SUMMON =
@@ -127,7 +127,7 @@ public final class AttachmentRegistry {
                             .build());
 
     /**
-     * 主人身上的召唤物名单（按召唤顺序）和标记目标。读写请走 {@link ibx.lib.api.SummonApi}。
+     * 主人身上的召唤物名单（按召唤顺序）和标记目标。读写请走 {@link ibx.lib.summon.SummonApi}。
      * 名单存盘（生物当主人时随世界存）；名单只同步给主人自己（轮盘要知道有没有召唤物），标记目标不同步；
      * 不标 copyOnDeath（主人死了召唤物全走，名单本来就空了）。
      */

@@ -1,4 +1,4 @@
-package ibx.lib.api;
+package ibx.lib.fx;
 
 import ibx.lib.network.BlockWavePayload;
 import net.minecraft.server.level.ServerLevel;

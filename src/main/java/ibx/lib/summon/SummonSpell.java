@@ -1,7 +1,6 @@
 package ibx.lib.summon;
 
 import ibx.lib.IbxLib;
-import ibx.lib.api.SummonApi;
 import ibx.lib.spell.CastContext;
 import ibx.lib.spell.Spell;
 import ibx.lib.target.Targeting;

@@ -3,7 +3,7 @@ package ibx.lib.command;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import ibx.lib.IbxLib;
-import ibx.lib.api.SummonApi;
+import ibx.lib.summon.SummonApi;
 import ibx.lib.summon.SummonData;
 import ibx.lib.summon.UnsummonReason;
 import net.minecraft.commands.CommandSourceStack;

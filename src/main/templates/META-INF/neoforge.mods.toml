@@ -11,13 +11,13 @@ logoFile="icon.png" #optional
 logoBlur=false
 authors="innerbox"
 description='''
-TODO: mod description.
+A library mod: spells, summons, target selection, equipment base classes, attributes, visual effects, mob effects, creative sub-tabs and item tooltips for other mods to build on.
 '''
 # 枚举扩展：物品稀有度加传说、神话两档（见 ibx.lib.item.general.IbxRarities）。
 enumExtensions="META-INF/enumextensions.json"
 
-# 原版生物 AI 认可模组弓弩并按属性射击，以及接管原版弓弩（开关见 config/${mod_id}-startup.toml）。
-# Ibx 弓弩的物品类本身不依赖 mixin。
+# 主配置：远程武器（生物 AI 认可模组弓弩并按属性射击、接管原版弓弩和三叉戟，开关见 config/${mod_id}-startup.toml）、刷扫速度、
+# 药水效果叠加和原版中毒、施法物品的使用时长、自动物品标签；客户端的施法按键、说明框小图标、着火画面，以及属性面板和创造栏子栏用的界面访问器。
 [[mixins]]
     config="${mod_id}.mixins.json"
 
@@ -36,7 +36,7 @@ enumExtensions="META-INF/enumextensions.json"
     config="${mod_id}.jade.mixins.json"
     requiredMods=["jade"]
 
-# GeckoLib 联动：给已有的盔甲换 3D 模型（GeoArmorSwaps）时，在原版盔甲层接管换了模型的部位。只在装了 GeckoLib 时加载。
+# GeckoLib 联动：给已有的盔甲换 3D 模型（GeoArmorSwaps）时，在原版盔甲层接管换了模型的部位；盔甲背部件和皮肤披风的取舍、皮肤自定义里的「皮肤披风优先」开关。只在装了 GeckoLib 时加载。
 [[mixins]]
     config="${mod_id}.geckolib.mixins.json"
     requiredMods=["geckolib"]
@@ -56,7 +56,7 @@ enumExtensions="META-INF/enumextensions.json"
     side="BOTH"
 
 # GeckoLib 非强制依赖:只有 3D 法术弹射物(GeoSpellProjectile 和它的渲染器)、Geo 盔甲(IbxGeoArmorItem 和它的渲染器)用到,
-# 给注册这些东西的模组继承(那些模组自己强制要 GeckoLib)。装了时 lib 自己还会注册给已有盔甲换 3D 模型用的占位物品和两个 mixin;
+# 给注册这些东西的模组继承(那些模组自己强制要 GeckoLib)。装了时 lib 自己还会注册给已有盔甲换 3D 模型用的占位物品和四个客户端 mixin;
 # 没装 GeckoLib 照常加载。
 [[dependencies."${mod_id}"]]
     modId="geckolib"
