@@ -71,7 +71,7 @@ See [Item tooltips](../TUTORIAL/TOOLTIP_en.md).
 | [Spell system](../TUTORIAL/SPELL_en.md) | Registering spells, the cast flow, spell containers, spell damage, mana, spell entity base classes, events |
 | [Summons](../TUTORIAL/SUMMON_en.md) | `SummonApi`, slots and lifetime, the `Summoned` interface, AI goals, events |
 | [Target selection](../TUTORIAL/TARGETING_en.md) | `TargetApi`, factions, targeting declarations, pick timing, casting indicators, using it in spells and items |
-| [Equipment base classes](../TUTORIAL/EQUIPMENT_en.md) | Base classes for melee, bows and crossbows, implements, shields, 3D armor and curios; `RangedWeaponApi`, `ShieldApi`; automatic item tags |
+| [Equipment base classes](../TUTORIAL/EQUIPMENT_en.md) | Base classes for melee, bows and crossbows, implements, shields, 3D armor and curios; `RangedWeaponApi`, `ShieldApi`; automatic item tags; item counters and stages (`ItemCounters`, `ItemStages`) |
 | [Attributes](../TUTORIAL/ATTRIBUTE_en.md) | Attribute list, damage and healing order, `CriticalStrikeApi`, attribute types, the attribute panel |
 | [Visual effects](../TUTORIAL/EFFECT_en.md) | `GroundWarnings`, `BlockWave`, `CustomFire`, `ScreenShake`, `GroundFinder` |
 | [Mob effects](../TUTORIAL/MOB_EFFECT_en.md) | Stackable, capped `addEffect`, `IbxEffectTarget`, interface injection setup, modifying vanilla poison |

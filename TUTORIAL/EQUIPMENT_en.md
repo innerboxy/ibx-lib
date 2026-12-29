@@ -29,6 +29,9 @@ This mod provides a set of item base classes. Other mods use them directly or ex
 | Elytra that also glide from a curio slot | add slots to the Curios slot `elytra` (0 by default) | [8](#elytra-slot) |
 | Set bonuses (armor, held items and curios counted as pieces) | `ibx.lib.gearset.GearSet`, `GearSets` | [11](#11-gear-sets) |
 | The legendary and mythic rarity tiers | `ibx.lib.item.general.IbxRarities` | [10](#rarity) |
+| Keep counts on an item (how many it swallowed, which hit of a combo...) | `ibx.lib.api.ItemCounters` | [10](#item-counters) |
+| Stages on an item (upgrade level, current form, awakened or not) | `ibx.lib.api.ItemStages` | [10](#item-stages) |
+| Attributes that follow stages | `ibx.lib.item.general.ItemStateAttributes` | [10](#attributes-that-follow-stages) |
 | A damage type for ranged attacks that are not arrows (bullets, throwing knives...) | `ibx.lib.registry.RangedDamageTypeRegistry` | [3](#ranged-damage-types) |
 | Telling whether a hit is melee | the damage type tag `TagRegistry.IS_MELEE` | [2](#melee-damage-types) |
 
@@ -1411,16 +1414,21 @@ Items registered with this mod's base classes and interfaces (subclasses include
 
 ## 10. Data components
 
-`ibx.lib.registry.DataComponentRegistry` registers two item data components:
+`ibx.lib.registry.DataComponentRegistry` registers five item data components:
 
 | id | Field | Type | Description |
 | --- | --- | --- | --- |
 | `ibx_lib:auto_fire` | `AUTO_FIRE` | Boolean | Auto fire (see [3](#3-ranged-weapons)). Works on Ibx bows and crossbows and on the vanilla ones when taken over. Missing counts as `false`; it is in no item's default components. Read it with `RangedWeaponApi.isAutoFire`. |
 | `ibx_lib:spells` | `SPELLS` | List of spell ids | The spells an item provides, in spell-wheel order. An item with it is a spell container; on an implement it replaces the built-in spells given to the constructor (see [5](#5-magic-implements)). |
+| `ibx_lib:counters` | `COUNTERS` | Map of name → `{count, tick}` | General-purpose counts on an item; one item can keep several. Read and write it through `ItemCounters` (see [Item counters](#item-counters)). |
+| `ibx_lib:stages` | `STAGES` | Map of name → integer, or `{stage, until, back}` when timed | General-purpose stages on an item, from 1; 0 if never set. Read and write it through `ItemStages` (see [Item stages](#item-stages)). |
+| `ibx_lib:state_attributes` | `STATE_ATTRIBUTES` | `{stages}` | Attributes that follow stages, written to the default components by `ItemStateAttributes` at registration (see [Attributes that follow stages](#attributes-that-follow-stages)). |
 
 ```
 /give @s minecraft:bow[ibx_lib:auto_fire=true]
 /give @s minecraft:book[ibx_lib:spells=["examplemod:fireball"]]
+/give @s minecraft:stick[ibx_lib:counters={"examplemod:kills":{count:3}}]
+/give @s minecraft:stick[ibx_lib:stages={"examplemod:temper":2}]
 ```
 
 Vanilla components the base classes use:
@@ -1433,6 +1441,133 @@ Vanilla components the base classes use:
 | `use_effects`, `unbreakable` | `IbxMagicWeaponItem` (movement speed while casting; unbreakable when durability is negative). |
 | `blocks_attacks`, `break_sound`, off-hand equipment slot | `IbxAbstractShieldItem`. |
 | `bettercombat:preset_id` (Better Combat's, only with it installed) | The melee kind classes, `IbxStaffItem`, `IbxHeavyShieldItem` (left-click moves). |
+
+### Item counters
+
+`ibx.lib.api.ItemCounters` keeps counts on an item stack, stored in the `ibx_lib:counters` component. One item can keep several counts at once, each under its own name (`Identifier`) and independent of the others; each stores the count and the game time it was last counted.
+
+```java
+public class ComboSwordItem extends IbxSwordItem {
+    private static final Identifier KILLS = Identifier.fromNamespaceAndPath("examplemod", "kills");
+    private static final Identifier COMBO = Identifier.fromNamespaceAndPath("examplemod", "combo");
+
+    // constructor omitted
+
+    @Override
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        super.hurtEnemy(stack, target, attacker);
+        if (!(target.level() instanceof ServerLevel level)) {
+            return;
+        }
+        long now = level.getGameTime();
+        // rounds of 3, restarting after 40 ticks without a hit; several targets swept in one tick count once
+        if (ItemCounters.cycle(stack, COMBO, now, 3, 40) == 3) {
+            target.igniteForSeconds(3.0F);
+        }
+        if (target.isDeadOrDying()) {
+            ItemCounters.set(stack, KILLS, ItemCounters.count(stack, KILLS) + 1, now);
+        }
+    }
+}
+```
+
+| Method | Description |
+| --- | --- |
+| `count(stack, name)` | The current count; 0 if never counted. |
+| `set(stack, name, count, tick)` | Sets the count to `count` and its time to `tick`; `count` ≤ 0 removes this counter. |
+| `clear(stack, name)` | Removes this counter and leaves the others alone. |
+| `countedAt(stack, name, now)` | Whether this counter was already counted at `now`. |
+| `cycle(stack, name, now, every, resetTicks)` | Counts once in rounds of `every` and returns which one this is (1 to `every`). Repeated calls in the same tick count once; after more than `resetTicks` without counting it restarts at 1. |
+| `peekCycle(stack, name, now, every, resetTicks)` | What `cycle` would return right now, without counting. |
+
+- Use your own mod's namespace for names and define them as constants: a wrong name is no error, it just reads 0.
+- Write on the server; the component is saved and synced to the client, so tooltips can call `count` directly.
+- A changing count doesn't trigger the re-equip animation; once every counter is cleared the item no longer has the component.
+- Items with different counts don't stack.
+
+### Item stages
+
+`ibx.lib.api.ItemStages` keeps which stage an item is at, 0 if never set. Stages are kept by name like counters, so one item can have several. Use it for upgrade levels and switchable forms; for something that is only on or off (awakened or not), use 0 and 1, and `cycle(stack, name, 2)` flips it. For numbers that keep changing and need a time, use `ItemCounters`.
+
+| Method | Description |
+| --- | --- |
+| `ItemStages.get(stack, name)` | The current stage. |
+| `ItemStages.set(stack, name, stage)` | Sets the stage with no time limit; ≤ 0 removes it. |
+| `ItemStages.setFor(stack, name, stage, ticks, now)` | Sets the stage; `ticks` ticks after `now` it goes back to the previous stage (`stage` - 1). |
+| `ItemStages.setFor(stack, name, stage, ticks, now, back)` | Same, but goes to stage `back`, which may be higher; below 0 counts as 0. |
+| `ItemStages.ticksLeft(stack, name, now)` | Ticks left on a timed stage; 0 if it isn't timed. |
+| `ItemStages.expire(stack, now)` | Moves stages whose time is up. The lib calls it every tick for carried items, so you don't need to. |
+| `ItemStages.advance(stack, name, max)` | Goes up one stage, stopping at `max`; returns `true` if it went up, `false` if already at the top. |
+| `ItemStages.cycle(stack, name, count)` | Moves to the next of `count` stages (0 to `count` - 1), going back to 0 after the last; returns the new stage. |
+
+- Naming, writing on the server, syncing, no re-equip animation, and different values not stacking all work as for [item counters](#item-counters).
+- The top stage isn't stored on the item; the caller passes it.
+
+**A time limit** is optional, set with `setFor`. Pass `level.getGameTime()` as `now`:
+
+```java
+long now = level.getGameTime();
+ItemStages.setFor(stack, AWAKENED, 1, 200, now);     // awakened for 10 seconds, then back to 0
+ItemStages.setFor(stack, TEMPER, 3, 200, now);       // stage 3 for 10 seconds, then back to 2
+ItemStages.setFor(stack, TEMPER, 3, 200, now, 1);    // stage 3 for 10 seconds, then back to 1
+ItemStages.setFor(stack, TEMPER, 0, 200, now, 3);    // sealed for 10 seconds, then back to 3
+```
+
+- The stage it goes back to has no time limit; it doesn't keep dropping one by one.
+- Calling `setFor` again while timed restarts the time; `set`, `advance` and `cycle` remove the time limit.
+- The server checks players' inventory, equipment and curio slots, and other mobs' equipment. In a chest or on the ground time still runs, but the stage only changes once the item is carried again.
+
+### Attributes that follow stages
+
+`ibx.lib.item.general.ItemStateAttributes` declares, when an item is registered, which attributes a stage adds once reached. When a stage changes, the holder's attributes and the tooltip follow by themselves; the item does nothing.
+
+This sword goes up a stage every 10 kills, hits harder at each stage, and also gains critical chance at stage 3:
+
+```java
+public class SoulEaterItem extends IbxSwordItem {
+    public static final Identifier SOULS = Identifier.fromNamespaceAndPath("examplemod", "souls");
+    public static final Identifier TEMPER = Identifier.fromNamespaceAndPath("examplemod", "temper");
+
+    // constructor omitted
+
+    @Override
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        super.hurtEnemy(stack, target, attacker);
+        if (!(target.level() instanceof ServerLevel level) || !target.isDeadOrDying() || ItemStages.get(stack, TEMPER) >= 3) {
+            return;
+        }
+        int souls = ItemCounters.count(stack, SOULS) + 1;
+        if (souls < 10) {
+            ItemCounters.set(stack, SOULS, souls, level.getGameTime());
+            return;
+        }
+        ItemCounters.clear(stack, SOULS);
+        ItemStages.advance(stack, TEMPER, 3);
+    }
+}
+```
+
+```java
+ITEMS.registerItem("soul_eater", p -> new SoulEaterItem(p, ToolMaterial.NETHERITE, 3.0F, -2.4F),
+        p -> ItemStateAttributes.on(p)
+                .stage(SoulEaterItem.TEMPER, 1, mods -> mods.add(Attributes.ATTACK_DAMAGE, bonus(1.0), EquipmentSlotGroup.MAINHAND))
+                .stage(SoulEaterItem.TEMPER, 2, mods -> mods.add(Attributes.ATTACK_DAMAGE, bonus(3.0), EquipmentSlotGroup.MAINHAND))
+                .stage(SoulEaterItem.TEMPER, 3, mods -> mods
+                        .add(Attributes.ATTACK_DAMAGE, bonus(6.0), EquipmentSlotGroup.MAINHAND)
+                        .add(AttributeRegistry.CRITICAL_CHANCE, bonus(0.2), EquipmentSlotGroup.MAINHAND))
+                .build());
+
+private static AttributeModifier bonus(double amount) {
+    return new AttributeModifier(Identifier.fromNamespaceAndPath("examplemod", "soul_eater_temper"), amount, AttributeModifier.Operation.ADD_VALUE);
+}
+```
+
+- **For stages of the same name only the highest one reached applies; they don't add up**, so each entry is a total: stage 3 above is +6, not 1 + 3 + 6. A stage without an entry keeps the one below it. Stages of different names are independent and add up.
+- Stage 0 adds nothing; the second argument of `stage` starts at 1.
+- They are added on top of the item's own attributes; `attribute_modifiers` isn't rewritten.
+- Two entries that can be active together can't use the same modifier id for the same attribute, and one stage of a name can't be declared twice; loading fails if they do. Different stages of the same name may share an id.
+- Don't reuse the id of one of the item's own modifiers either: the duplicate is ignored, with a warning in the log.
+- Works for held items and armor (the slot is part of the modifier); not in curio slots, where Curios uses its own component.
 
 ### Rarity
 

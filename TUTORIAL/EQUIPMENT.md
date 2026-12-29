@@ -29,6 +29,9 @@
 | 鞘翅放在饰品栏里也能滑翔 | 给 Curios 槽位 `elytra` 加格数(默认 0 格) | [8](#鞘翅槽) |
 | 套装效果(盔甲、手持物、饰品凑件数) | `ibx.lib.gearset.GearSet`、`GearSets` | [11](#11-套装) |
 | 传说、神话两档稀有度 | `ibx.lib.item.general.IbxRarities` | [10](#稀有度) |
+| 在物品上记数(吞了几个、打到第几下……) | `ibx.lib.api.ItemCounters` | [10](#物品计数) |
+| 物品上的阶段(强化到几、现在哪个形态、觉醒没有) | `ibx.lib.api.ItemStages` | [10](#物品阶段) |
+| 阶段变了属性跟着变 | `ibx.lib.item.general.ItemStateAttributes` | [10](#跟着变的属性) |
 | 不是箭的远程攻击(子弹、飞刀……)的伤害类型 | `ibx.lib.registry.RangedDamageTypeRegistry` | [3](#远程伤害类型) |
 | 判断一下伤害是不是近战 | 伤害类型标签 `TagRegistry.IS_MELEE` | [2](#近战伤害类型) |
 
@@ -1411,16 +1414,21 @@ public class VampireFangItem extends IbxCurioItem {
 
 ## 10. 数据组件
 
-`ibx.lib.registry.DataComponentRegistry` 注册了两个物品数据组件:
+`ibx.lib.registry.DataComponentRegistry` 注册了五个物品数据组件:
 
 | id | 字段 | 类型 | 说明 |
 | --- | --- | --- | --- |
 | `ibx_lib:auto_fire` | `AUTO_FIRE` | 布尔 | 自动射击(见 [3](#3-远程武器))。对 Ibx 弓弩和被接管的原版弓弩有效。缺省视为 `false`,不在任何物品的默认组件里。读取走 `RangedWeaponApi.isAutoFire`。 |
 | `ibx_lib:spells` | `SPELLS` | 法术 id 的列表 | 物品提供的法术,按法术轮盘里的顺序。带它的物品就是法术容器;法器上有它时代替构造时给的自带法术(见 [5](#5-法器))。 |
+| `ibx_lib:counters` | `COUNTERS` | 名字 → `{count, tick}` 的表 | 物品上的通用计数,一件物品可以同时记好几种。读写走 `ItemCounters`(见[物品计数](#物品计数))。 |
+| `ibx_lib:stages` | `STAGES` | 名字 → 整数的表,限时的写成 `{stage, until, back}` | 物品上的通用阶段,从 1 起,没记过是 0。读写走 `ItemStages`(见[物品阶段](#物品阶段))。 |
+| `ibx_lib:state_attributes` | `STATE_ATTRIBUTES` | `{stages}` | 跟着阶段变的属性,注册物品时由 `ItemStateAttributes` 写进默认组件(见[跟着变的属性](#跟着变的属性))。 |
 
 ```
 /give @s minecraft:bow[ibx_lib:auto_fire=true]
 /give @s minecraft:book[ibx_lib:spells=["examplemod:fireball"]]
+/give @s minecraft:stick[ibx_lib:counters={"examplemod:kills":{count:3}}]
+/give @s minecraft:stick[ibx_lib:stages={"examplemod:temper":2}]
 ```
 
 基类用到的原版组件:
@@ -1433,6 +1441,133 @@ public class VampireFangItem extends IbxCurioItem {
 | `use_effects`、`unbreakable` | `IbxMagicWeaponItem`(施法时的移速;耐久给负数时无法破坏)。 |
 | `blocks_attacks`、`break_sound`、副手装备位 | `IbxAbstractShieldItem`。 |
 | `bettercombat:preset_id`(Better Combat 的,装了它才有) | 近战的种类类、`IbxStaffItem`、`IbxHeavyShieldItem`(左键动作)。 |
+
+### 物品计数
+
+`ibx.lib.api.ItemCounters` 在物品栈上记数,存在 `ibx_lib:counters` 组件里。一件物品可以同时记好几种数,每种一个名字(`Identifier`),互不影响;每种存「数到几」和「最后一次记数的游戏时刻」。
+
+```java
+public class ComboSwordItem extends IbxSwordItem {
+    private static final Identifier KILLS = Identifier.fromNamespaceAndPath("examplemod", "kills");
+    private static final Identifier COMBO = Identifier.fromNamespaceAndPath("examplemod", "combo");
+
+    // 构造方法略
+
+    @Override
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        super.hurtEnemy(stack, target, attacker);
+        if (!(target.level() instanceof ServerLevel level)) {
+            return;
+        }
+        long now = level.getGameTime();
+        // 每 3 下一轮,40 tick 没打中就从头数;同一 tick 扫到几个目标只算一下
+        if (ItemCounters.cycle(stack, COMBO, now, 3, 40) == 3) {
+            target.igniteForSeconds(3.0F);
+        }
+        if (target.isDeadOrDying()) {
+            ItemCounters.set(stack, KILLS, ItemCounters.count(stack, KILLS) + 1, now);
+        }
+    }
+}
+```
+
+| 方法 | 说明 |
+| --- | --- |
+| `count(stack, name)` | 现在数到几,没记过是 0。 |
+| `set(stack, name, count, tick)` | 记成 `count`,时刻记成 `tick`;`count` ≤ 0 就清掉这一种。 |
+| `clear(stack, name)` | 清掉这一种,别的不动。 |
+| `countedAt(stack, name, now)` | 这种计数在 `now` 这一刻是不是已经记过。 |
+| `cycle(stack, name, now, every, resetTicks)` | 按「每 `every` 次一轮」记一次,返回这次是第几次(1 ~ `every`)。同一 tick 里重复调不重复记;隔了 `resetTicks` 以上没记就从 1 数起。 |
+| `peekCycle(stack, name, now, every, resetTicks)` | 这一刻再 `cycle` 会数到第几,只看不记。 |
+
+- 名字用自己模组的命名空间,定义成常量:写错名字不报错,只会读出 0。
+- 在服务端写;组件会存盘、同步给客户端,说明框里可以直接 `count`。
+- 计数变化不触发换手动画;全部清空后物品上就没有这个组件了。
+- 计数不同的物品不能堆叠到一起。
+
+### 物品阶段
+
+`ibx.lib.api.ItemStages` 记物品现在第几阶段,没记过是 0。和计数一样按名字分开,一件物品可以有好几种。强化等级、切换形态都用它;只有开和关两种状态的(觉醒了没有)用 0 和 1,`cycle(stack, name, 2)` 就是来回切。一直在变、要记时刻的数用 `ItemCounters`。
+
+| 方法 | 说明 |
+| --- | --- |
+| `ItemStages.get(stack, name)` | 现在第几阶段。 |
+| `ItemStages.set(stack, name, stage)` | 设成第几阶段,不限时;≤ 0 就清掉。 |
+| `ItemStages.setFor(stack, name, stage, ticks, now)` | 设成第几阶段,从 `now` 起 `ticks` 个 tick 后回到上一阶段(`stage` - 1)。 |
+| `ItemStages.setFor(stack, name, stage, ticks, now, back)` | 同上,到点回到第 `back` 阶段,更高的也行;小于 0 按 0 算。 |
+| `ItemStages.ticksLeft(stack, name, now)` | 限时的还剩多少 tick;不限时的是 0。 |
+| `ItemStages.expire(stack, now)` | 让已经到点的阶段回去。身上的物品 lib 每 tick 都会调,不用自己写。 |
+| `ItemStages.advance(stack, name, max)` | 升一阶段,到 `max` 为止;升了返回 `true`,已经到顶返回 `false`。 |
+| `ItemStages.cycle(stack, name, count)` | 换到下一个,一共 `count` 个(0 ~ `count` - 1),最后一个之后回到 0;返回换到了第几阶段。 |
+
+- 名字的规矩、在服务端写、同步、不触发换手动画、不同的不能堆叠,都和[物品计数](#物品计数)一样。
+- 阶段的上限不存在物品上,由调用处传。
+
+**限时**是可选的,用 `setFor` 设。`now` 传 `level.getGameTime()`:
+
+```java
+long now = level.getGameTime();
+ItemStages.setFor(stack, AWAKENED, 1, 200, now);     // 觉醒 10 秒,然后回到 0
+ItemStages.setFor(stack, TEMPER, 3, 200, now);       // 第 3 阶段 10 秒,然后回到 2
+ItemStages.setFor(stack, TEMPER, 3, 200, now, 1);    // 第 3 阶段 10 秒,然后回到 1
+ItemStages.setFor(stack, TEMPER, 0, 200, now, 3);    // 封住 10 秒,然后恢复到 3
+```
+
+- 回去之后就不限时了,不会接着一档一档往下掉。
+- 限时中再 `setFor` 一次就重新计时;`set`、`advance`、`cycle` 会去掉限时。
+- 到点由服务端检查玩家的背包、装备和饰品栏,以及其他生物的装备。放在箱子里、掉在地上时时间照走,回到身上才变。
+
+### 跟着变的属性
+
+`ibx.lib.item.general.ItemStateAttributes` 在注册物品时登记「到了第几阶段加什么属性」。阶段一变,拿着它的生物的属性和说明框自动跟着变,物品自己不用管。
+
+下面这把剑每杀 10 个升一阶段,阶段越高攻击越高,升满 3 阶段时再加暴击率:
+
+```java
+public class SoulEaterItem extends IbxSwordItem {
+    public static final Identifier SOULS = Identifier.fromNamespaceAndPath("examplemod", "souls");
+    public static final Identifier TEMPER = Identifier.fromNamespaceAndPath("examplemod", "temper");
+
+    // 构造方法略
+
+    @Override
+    public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        super.hurtEnemy(stack, target, attacker);
+        if (!(target.level() instanceof ServerLevel level) || !target.isDeadOrDying() || ItemStages.get(stack, TEMPER) >= 3) {
+            return;
+        }
+        int souls = ItemCounters.count(stack, SOULS) + 1;
+        if (souls < 10) {
+            ItemCounters.set(stack, SOULS, souls, level.getGameTime());
+            return;
+        }
+        ItemCounters.clear(stack, SOULS);
+        ItemStages.advance(stack, TEMPER, 3);
+    }
+}
+```
+
+```java
+ITEMS.registerItem("soul_eater", p -> new SoulEaterItem(p, ToolMaterial.NETHERITE, 3.0F, -2.4F),
+        p -> ItemStateAttributes.on(p)
+                .stage(SoulEaterItem.TEMPER, 1, mods -> mods.add(Attributes.ATTACK_DAMAGE, bonus(1.0), EquipmentSlotGroup.MAINHAND))
+                .stage(SoulEaterItem.TEMPER, 2, mods -> mods.add(Attributes.ATTACK_DAMAGE, bonus(3.0), EquipmentSlotGroup.MAINHAND))
+                .stage(SoulEaterItem.TEMPER, 3, mods -> mods
+                        .add(Attributes.ATTACK_DAMAGE, bonus(6.0), EquipmentSlotGroup.MAINHAND)
+                        .add(AttributeRegistry.CRITICAL_CHANCE, bonus(0.2), EquipmentSlotGroup.MAINHAND))
+                .build());
+
+private static AttributeModifier bonus(double amount) {
+    return new AttributeModifier(Identifier.fromNamespaceAndPath("examplemod", "soul_eater_temper"), amount, AttributeModifier.Operation.ADD_VALUE);
+}
+```
+
+- **同一个名字的阶段只取已经达到的最高一条,不累加**,所以每条写的是总数:上面第 3 阶段是 +6,不是 1 + 3 + 6。中间没写的阶段沿用低一条的。不同名字的阶段各算各的,互相叠加。
+- 0 阶段什么都不加,`stage` 的第二个参数从 1 起。
+- 只在物品本来的属性上另加,不改写 `attribute_modifiers`。
+- 会同时生效的两条不能对同一个属性用同一个修饰符 id,同一个名字的同一阶段也不能写两次,加载时会报错。同一个名字的不同阶段可以共用 id。
+- 修饰符 id 也别和物品本来的属性重复:重复的那条不生效,日志里有警告。
+- 手持物和盔甲都能用(槽位写在修饰符里);饰品栏里不生效,Curios 的属性走它自己的组件。
 
 ### 稀有度
 

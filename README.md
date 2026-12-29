@@ -71,7 +71,7 @@
 | [法术系统](TUTORIAL/SPELL.md) | 注册法术、施法流程、法术容器、法术伤害、法力、法术实体基类、事件 |
 | [召唤物](TUTORIAL/SUMMON.md) | `SummonApi`、名额与寿命、`Summoned` 接口、AI 目标、事件 |
 | [目标选择](TUTORIAL/TARGETING.md) | `TargetApi`、阵营、瞄准方式、选取时机、读条提示、法术和物品里怎么用 |
-| [装备基类](TUTORIAL/EQUIPMENT.md) | 近战、弓弩、法器、盾牌、3D 盔甲、饰品的基类,`RangedWeaponApi`、`ShieldApi`,自动物品标签,套装效果 |
+| [装备基类](TUTORIAL/EQUIPMENT.md) | 近战、弓弩、法器、盾牌、3D 盔甲、饰品的基类,`RangedWeaponApi`、`ShieldApi`,自动物品标签,物品计数和阶段(`ItemCounters`、`ItemStages`),套装效果 |
 | [属性](TUTORIAL/ATTRIBUTE.md) | 属性一览、伤害与治疗的结算顺序、`CriticalStrikeApi`、属性类型、属性面板 |
 | [特效](TUTORIAL/EFFECT.md) | `GroundWarnings`、`BlockWave`、`CustomFire`、`ScreenShake`、`GroundFinder` |
 | [药水效果](TUTORIAL/MOB_EFFECT.md) | 可叠加、可设上限的 `addEffect`,`IbxEffectTarget`,接口注入配置,修改原版中毒 |

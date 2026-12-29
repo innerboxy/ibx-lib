@@ -2,6 +2,9 @@ package ibx.lib.registry;
 
 import com.mojang.serialization.Codec;
 import ibx.lib.IbxLib;
+import ibx.lib.api.ItemCounters;
+import ibx.lib.api.ItemStages;
+import ibx.lib.item.general.ItemStateAttributes;
 import ibx.lib.spell.Spell;
 import ibx.lib.spell.SpellRegistries;
 import net.minecraft.core.Holder;
@@ -47,6 +50,24 @@ public final class DataComponentRegistry {
                     builder -> builder.persistent(SpellRegistries.SPELL.holderByNameCodec().listOf())
                             .networkSynchronized(ByteBufCodecs.idMapper(SpellRegistries.SPELL.asHolderIdMap()).apply(ByteBufCodecs.list()))
                             .cacheEncoding());
+
+    /**
+     * 通用计数：计数的名字 → 数到几、最后一次记数的时刻，一件物品可以同时记好几种。没记过的物品不带它，变了不触发换手动画。
+     * 读写请走 {@link ItemCounters} 的静态方法。
+     */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemCounters>> COUNTERS =
+            DATA_COMPONENTS.registerComponentType("counters",
+                    builder -> builder.persistent(ItemCounters.CODEC).networkSynchronized(ItemCounters.STREAM_CODEC).ignoreSwapAnimation());
+
+    /** 通用阶段：名字 → 第几阶段（可以带到期时刻），一件物品可以有好几种。变了不触发换手动画。读写请走 {@link ItemStages} 的静态方法。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStages>> STAGES =
+            DATA_COMPONENTS.registerComponentType("stages",
+                    builder -> builder.persistent(ItemStages.CODEC).networkSynchronized(ItemStages.STREAM_CODEC).ignoreSwapAnimation());
+
+    /** 跟着阶段变的属性：注册物品时用 {@link ItemStateAttributes#on} 写进默认组件。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemStateAttributes>> STATE_ATTRIBUTES =
+            DATA_COMPONENTS.registerComponentType("state_attributes",
+                    builder -> builder.persistent(ItemStateAttributes.CODEC).networkSynchronized(ItemStateAttributes.STREAM_CODEC).cacheEncoding());
 
     public static void register(IEventBus modEventBus) {
         DATA_COMPONENTS.register(modEventBus);

@@ -2,6 +2,7 @@ package ibx.lib;
 
 import com.mojang.logging.LogUtils;
 import ibx.lib.api.CustomFire;
+import ibx.lib.api.ItemStages;
 import ibx.lib.api.ShieldApi;
 import ibx.lib.command.ManaCommand;
 import ibx.lib.command.SpellCommand;
@@ -19,6 +20,7 @@ import ibx.lib.event.HealHandler;
 import ibx.lib.event.ManaHandler;
 import ibx.lib.event.MountHandler;
 import ibx.lib.gearset.GearSetHandler;
+import ibx.lib.item.general.ItemStateAttributes;
 import ibx.lib.item.vanilla.VanillaRangedWeapons;
 import ibx.lib.item.vanilla.VanillaSpawnEggs;
 import ibx.lib.item.vanilla.VanillaStackSizes;
@@ -77,6 +79,8 @@ public class IbxLib {
         TargetHandler.register();
         CustomFire.register();
         ShieldApi.register();
+        ItemStages.register();
+        ItemStateAttributes.register();
         SummonHandler.register();
         // 饰品的触发钩子（CurioTriggers）：Curios 是可选依赖，装了才注册
         if (CuriosCompat.isLoaded()) {
