@@ -58,6 +58,9 @@ target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200, 5), attacker, f
 {
   "net/minecraft/world/entity/LivingEntity": [
     "ibx/lib/effect/IbxEffectTarget"
+  ],
+  "net/minecraft/world/item/Item": [
+    "ibx/lib/item/general/CooldownUsable"
   ]
 }
 ```

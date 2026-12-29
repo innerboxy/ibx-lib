@@ -8,7 +8,7 @@ plugins {
 apply from: rootProject.file('gradle/mod-common.gradle')
 
 neoForge {
-    // 接口注入：原版 LivingEntity 带上 IbxEffectTarget（可叠加、可设上限的 addEffect），mixin 在 LivingEntityEffectMixin；publish 给依赖 lib 的模组
+    // 接口注入：原版 LivingEntity 带上 IbxEffectTarget（可叠加、可设上限的 addEffect），mixin 在 LivingEntityEffectMixin；原版 Item 带上 CooldownUsable（冷却中也能右键），mixin 在 ItemMixin；publish 给依赖 lib 的模组
     interfaceInjectionData {
         from(file('interfaces.json'))
         publish(file('interfaces.json'))

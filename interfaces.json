@@ -1,5 +1,8 @@
 {
   "net/minecraft/world/entity/LivingEntity": [
     "ibx/lib/effect/IbxEffectTarget"
+  ],
+  "net/minecraft/world/item/Item": [
+    "ibx/lib/item/general/CooldownUsable"
   ]
 }

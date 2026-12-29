@@ -58,6 +58,9 @@ The resulting level and duration are passed to vanilla `addEffect(effect, source
 {
   "net/minecraft/world/entity/LivingEntity": [
     "ibx/lib/effect/IbxEffectTarget"
+  ],
+  "net/minecraft/world/item/Item": [
+    "ibx/lib/item/general/CooldownUsable"
   ]
 }
 ```

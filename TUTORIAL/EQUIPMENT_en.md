@@ -32,6 +32,7 @@ This mod provides a set of item base classes. Other mods use them directly or ex
 | Keep counts on an item (how many it swallowed, which hit of a combo...) | `ibx.lib.item.component.ItemCounters` | [10](#item-counters) |
 | Stages on an item (upgrade level, current form, awakened or not) | `ibx.lib.item.component.ItemStages` | [10](#item-stages) |
 | Attributes that follow stages | `ibx.lib.item.component.ItemStateAttributes` | [10](#attributes-that-follow-stages) |
+| Right-clicking an item while it is on cooldown | override `canUseOnCooldown` of `Item` (`ibx.lib.item.general.CooldownUsable`) | [12](#12-right-clicking-while-on-cooldown) |
 | A damage type for ranged attacks that are not arrows (bullets, throwing knives...) | `ibx.lib.registry.RangedDamageTypeRegistry` | [3](#ranged-damage-types) |
 | Telling whether a hit is melee | the damage type tag `TagRegistry.IS_MELEE` | [2](#melee-damage-types) |
 
@@ -1742,3 +1743,56 @@ Hunter Set [2/4]
 - **Lang keys**: set name `gearset.<namespace>.<path>`; the format of the set name line `tooltip.ibx_lib.gearset.name` (three arguments: set name, pieces in place, total pieces); the hint line `tooltip.ibx_lib.alt_hint` (`TooltipLines.altHint()`).
 - With advanced tooltips (F3+H) the block goes before the durability and item id lines.
 - Client side only. A tier with no registered lines, no attributes and no permanent effects is not shown.
+
+---
+
+## 12. Right-clicking while on cooldown
+
+While an item is on the vanilla item cooldown (`player.getCooldowns()`), vanilla stops the right-click before `Item#use` and `Item#useOn` are called, so the item never gets a chance to handle it. This mod adds an overridable method `canUseOnCooldown` to `Item`: items that return `true` still respond to right-clicks while on cooldown. The default is `false`, as in vanilla.
+
+```java
+@Override
+public boolean canUseOnCooldown(ItemStack stack, Player player, InteractionHand hand) {
+    return true;
+}
+```
+
+It can also depend on the situation, for example only while sneaking:
+
+```java
+return player.isShiftKeyDown();
+```
+
+- **Right-click only**: in the air and on blocks. Attacks and shield blocking are not covered; the cooldown timer, the overlay on the icon and the result of `isOnCooldown` stay the same.
+- **Called on both sides**: the client and the server each decide once, and both must give the same answer.
+- **Right-click abilities check the cooldown themselves**: once allowed, `use` and `useOn` also run during the cooldown, so the part of the right-click that needs the cooldown has to check `player.getCooldowns().isOnCooldown(stack)` itself.
+- **Do not combine it with the `use_cooldown` component**: for items with this component (`Item.Properties#useCooldown`), vanilla adds the cooldown again after every successful use, including uses allowed during the cooldown, so the remaining time goes back to a full round. Items that allow right-clicks on cooldown should call `player.getCooldowns().addCooldown(stack, ticks)` in `use` instead.
+- **The right-click event fires too**: once allowed, NeoForge's `PlayerInteractEvent.RightClickItem` also fires during the cooldown. Curios equips on right-click through it, so curios can be put on while on cooldown; anything else listening to this event runs as well.
+- **Off hand**: when the main hand is allowed and its use succeeds, this right-click no longer moves on to the off hand.
+- **Only for item classes you write**: it takes an override, so vanilla items and other mods' items are not affected.
+
+**Overriding it in your own mod**: every class extending `Item` can override it directly thanks to interface injection, which makes `Item` implement `ibx.lib.item.general.CooldownUsable` at compile time. Mods depending on this mod need the configuration in their own `build.gradle`, as in [Mob effects](MOB_EFFECT_en.md#3-calling-it-from-your-own-mod), with this entry in `interfaces.json`:
+
+```json
+{
+  "net/minecraft/world/item/Item": [
+    "ibx/lib/item/general/CooldownUsable"
+  ]
+}
+```
+
+```groovy
+neoForge {
+    interfaceInjectionData {
+        from(file('interfaces.json'))
+    }
+}
+```
+
+If you would rather not, let the item class declare `implements CooldownUsable`; it behaves the same in game:
+
+```java
+public class ExampleItem extends Item implements CooldownUsable {
+    // override canUseOnCooldown as usual
+}
+```

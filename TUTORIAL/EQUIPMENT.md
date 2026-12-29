@@ -32,6 +32,7 @@
 | 在物品上记数(吞了几个、打到第几下……) | `ibx.lib.item.component.ItemCounters` | [10](#物品计数) |
 | 物品上的阶段(强化到几、现在哪个形态、觉醒没有) | `ibx.lib.item.component.ItemStages` | [10](#物品阶段) |
 | 阶段变了属性跟着变 | `ibx.lib.item.component.ItemStateAttributes` | [10](#跟着变的属性) |
+| 物品冷却中也能右键 | 重写 `Item` 的 `canUseOnCooldown`(`ibx.lib.item.general.CooldownUsable`) | [12](#12-冷却中也能右键) |
 | 不是箭的远程攻击(子弹、飞刀……)的伤害类型 | `ibx.lib.registry.RangedDamageTypeRegistry` | [3](#远程伤害类型) |
 | 判断一下伤害是不是近战 | 伤害类型标签 `TagRegistry.IS_MELEE` | [2](#近战伤害类型) |
 
@@ -1742,3 +1743,56 @@ public class HunterFourPiece implements SetTriggers {
 - **语言键**:套装名 `gearset.<命名空间>.<路径>`;套装名那一行的格式 `tooltip.ibx_lib.gearset.name`(三个参数:套装名、在位件数、总件数);提示行 `tooltip.ibx_lib.alt_hint`(`TooltipLines.altHint()`)。
 - 开了高级提示(F3+H)时,这一段排在耐久、物品 id 那几行前面。
 - 只能在客户端调;没给哪一档登记说明、这一档又没有属性和常驻效果时,这一档不显示。
+
+---
+
+## 12. 冷却中也能右键
+
+物品在原版物品冷却(`player.getCooldowns()`)中时,原版在调用 `Item#use`、`Item#useOn` 之前就把右键拦掉,物品自己没机会处理。本模组给 `Item` 加了一个可重写的方法 `canUseOnCooldown`,返回 `true` 的物品在冷却中右键照样有反应;默认返回 `false`,同原版。
+
+```java
+@Override
+public boolean canUseOnCooldown(ItemStack stack, Player player, InteractionHand hand) {
+    return true;
+}
+```
+
+也可以按情况放行,比如只在蹲下时:
+
+```java
+return player.isShiftKeyDown();
+```
+
+- **只管右键**:对空气、对方块都算。攻击、举盾格挡不归它管;冷却的计时、图标上的遮罩、`isOnCooldown` 的结果都不变。
+- **两端都会调**:客户端和服务端各判断一次,两边的结果要一致。
+- **右键技能要自己查冷却**:放行后 `use`、`useOn` 在冷却中也会执行,右键里需要冷却的那部分要自己查 `player.getCooldowns().isOnCooldown(stack)`。
+- **不要和 `use_cooldown` 组件一起用**:带这个组件(`Item.Properties#useCooldown`)的物品,使用成功后原版会重新加一次冷却,冷却中放行的使用也一样,剩余时间会变回完整的一轮。要在冷却中放行的物品,自己在 `use` 里调 `player.getCooldowns().addCooldown(stack, ticks)`。
+- **右键事件也会触发**:放行后 NeoForge 的 `PlayerInteractEvent.RightClickItem` 在冷却中也会触发。Curios 的右键佩戴靠它,所以饰品在冷却中也能右键戴上;别的监听这个事件的功能也会执行。
+- **副手**:主手放行并且使用成功后,这次右键就不再轮到副手。
+- **只对自己写的物品类有效**:要重写方法,所以原版和别的模组的物品不受影响。
+
+**在自己的模组里重写**:所有继承 `Item` 的类都能直接重写,靠的是接口注入:编译时让 `Item` 带上 `ibx.lib.item.general.CooldownUsable`。依赖本模组的模组要在自己的 `build.gradle` 里配一份,写法同[药水效果](MOB_EFFECT.md#3-在自己的模组里调用),`interfaces.json` 里要有这一条:
+
+```json
+{
+  "net/minecraft/world/item/Item": [
+    "ibx/lib/item/general/CooldownUsable"
+  ]
+}
+```
+
+```groovy
+neoForge {
+    interfaceInjectionData {
+        from(file('interfaces.json'))
+    }
+}
+```
+
+不想配的话,物品类自己写 `implements CooldownUsable`,游戏里效果一样:
+
+```java
+public class ExampleItem extends Item implements CooldownUsable {
+    // 照样重写 canUseOnCooldown
+}
+```
