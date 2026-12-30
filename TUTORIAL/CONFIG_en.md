@@ -108,7 +108,7 @@ The attribute panel left of the inventory (see [Attributes 7](ATTRIBUTE_en.md#7-
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `attributePanelOpen` | boolean | `false` | Whether the panel is open (toggled by the scroll button and remembered). |
+| `attributePanelOpen` | boolean | `false` | Whether the panel is open (toggled by the button at the bottom-left of the player box and remembered). |
 | `attributePanelShowIcons` | boolean | `true` | Whether each row draws an icon. |
 | `attributePanelShowNames` | boolean | `true` | Whether each row shows the attribute name. |
 | `attributePanelGroupByMod` | boolean | `false` | Whether to group by mod (with group names); `false` lists everything in one column. |

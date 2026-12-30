@@ -108,7 +108,7 @@ public final class ClientConfig {
             .define("targetColorAll", "#F2C230", ClientConfig::isColor);
 
     public static final ModConfigSpec.BooleanValue ATTRIBUTE_PANEL_OPEN = BUILDER
-            .comment("背包左边的属性面板是否开着（点人物框左下角的卷轴按钮开关，记住上次的状态）。")
+            .comment("背包左边的属性面板是否开着（点人物框左下角的按钮开关，记住上次的状态）。")
             .define("attributePanelOpen", false);
 
     public static final ModConfigSpec.BooleanValue ATTRIBUTE_PANEL_SHOW_ICONS = BUILDER

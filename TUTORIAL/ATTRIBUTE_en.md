@@ -180,7 +180,7 @@ Which operation to use for each attribute:
 
 ## 7. Attribute panel
 
-Opened with the scroll button at the bottom-left of the inventory's player box, the panel sits left of the inventory and lists every attribute the player has (vanilla, this mod's and other mods'), one row each with icon + name + value. The gear at the panel's bottom-left opens a settings screen: what to show, how to sort, whether to group by mod — all stored in the client config (see [Configuration](CONFIG_en.md)). The creative inventory's "Survival Inventory" tab has it too; it shares its spot with the vanilla recipe book and isn't drawn while the recipe book is open.
+Opened with the hexagon button at the bottom-left of the inventory's player box, the panel sits left of the inventory and lists every attribute the player has (vanilla, this mod's and other mods'), one row each with icon + name + value. The gear at the panel's bottom-left opens a settings screen: what to show, how to sort, whether to group by mod — all stored in the client config (see [Configuration](CONFIG_en.md)). The creative inventory's "Survival Inventory" tab has it too; it shares its spot with the vanilla recipe book and isn't drawn while the recipe book is open.
 
 Other mods' attributes show up in the panel automatically, and you can add a few things for them:
 

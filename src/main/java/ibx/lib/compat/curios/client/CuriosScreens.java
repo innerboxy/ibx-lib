@@ -17,7 +17,7 @@ import java.util.List;
  * Curios 的饰品栏界面（点背包人物框左上角的 Curios 按钮打开）：布局同原版背包，左边多贴一栏饰品槽。
  *
  * <ul>
- *   <li>属性面板和饰品槽占同一块地方，所以饰品栏界面里不放面板；在这里点属性卷轴时用 {@link #closeToInventory}
+ *   <li>属性面板和饰品槽占同一块地方，所以饰品栏界面里不放面板；在这里点属性面板的开关按钮时用 {@link #closeToInventory}
  *       替玩家点一下 Curios 自己的按钮，回到原版背包再显示面板（走 Curios 原本的切换流程，手上拿着的物品也照它的办法带过去）。</li>
  *   <li>{@link #slotAreas}：饰品栏占的区域，报给 JEI 让左边的书签栏让开。Curios 自己算好了这块（它给 JEI 的注册是注释掉的），直接借用。</li>
  * </ul>

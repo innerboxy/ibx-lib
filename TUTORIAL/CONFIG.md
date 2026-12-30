@@ -108,7 +108,7 @@ raiseVanillaStackSizes = true
 
 | 选项 | 类型 | 默认 | 说明 |
 | --- | --- | --- | --- |
-| `attributePanelOpen` | boolean | `false` | 面板是否开着(点卷轴按钮开关,记住上次的状态)。 |
+| `attributePanelOpen` | boolean | `false` | 面板是否开着(点人物框左下角的按钮开关,记住上次的状态)。 |
 | `attributePanelShowIcons` | boolean | `true` | 每行是否画图标。 |
 | `attributePanelShowNames` | boolean | `true` | 每行是否写属性名。 |
 | `attributePanelGroupByMod` | boolean | `false` | 是否按模组分组(带组名);`false` 不分组排成一列。 |

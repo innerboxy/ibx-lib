@@ -41,14 +41,14 @@ import java.util.Optional;
  * 背包左边的属性面板：列出玩家身上的全部属性（原版、本模组、其他模组），每行图标 + 名字 + 数值，可滚动。
  *
  * <ul>
- *   <li>开关按钮是人物框左下角的卷轴（和左上角的 Curios 按钮上下对称），开着没开记在客户端配置里，下次打开背包还是那样。</li>
+ *   <li>开关按钮在人物框左下角（和左上角的 Curios 按钮上下对称），开着没开记在客户端配置里，下次打开背包还是那样。</li>
  *   <li>面板贴着背包左边、留一点空隙，和背包一样高；左下角的齿轮打开 {@link AttributeSettingsScreen}。</li>
- *   <li>和原版配方书占同一块地方：配方书开着时面板不画；点卷轴打开面板时先把配方书收起来。屏幕太窄放不下时也不画。</li>
- *   <li>手上拿着物品时点在面板上，原版会把松开那一下当成点到界面外、把物品扔出去，所以按在面板 / 卷轴上的那一次，
+ *   <li>和原版配方书占同一块地方：配方书开着时面板不画；点按钮打开面板时先把配方书收起来。屏幕太窄放不下时也不画。</li>
+ *   <li>手上拿着物品时点在面板上，原版会把松开那一下当成点到界面外、把物品扔出去，所以按在面板 / 按钮上的那一次，
  *       松开时不交给背包界面；背包界面也不把滚轮转给子控件，滚轮在这里单独接。</li>
- *   <li>创造模式背包也有：卷轴同样在人物框左下角（那里的人物框小一些），只在「物品栏」那一页显示，
- *       切到别的物品分类页时卷轴和面板都不画。</li>
- *   <li>Curios 的饰品栏界面（布局同背包）只放卷轴：那里左边是饰品槽，不放面板；点卷轴就关掉饰品栏、回原版背包打开面板，
+ *   <li>创造模式背包也有：按钮同样在人物框左下角（那里的人物框小一些），只在「物品栏」那一页显示，
+ *       切到别的物品分类页时按钮和面板都不画。</li>
+ *   <li>Curios 的饰品栏界面（布局同背包）只放按钮：那里左边是饰品槽，不放面板；点按钮就关掉饰品栏、回原版背包打开面板，
  *       见 {@link CuriosScreens}。</li>
  * </ul>
  */
@@ -59,7 +59,7 @@ public final class AttributePanel extends AbstractWidget {
     private static final int VISIBLE = (LIST_H - 4) / ROW_H;
     private static final int BAR_X = LIST_X + LIST_W - 6, BAR_H = LIST_H - 4;
     private static final int GEAR_X = 7, GEAR_Y = H - 20, GEAR_SIZE = 13;
-    /** 卷轴按钮的位置（人物框左下角）：生存背包的人物框 (26, 8)~(75, 78)，创造模式背包的 (73, 6)~(105, 49)。 */
+    /** 开关按钮的位置（人物框左下角）：生存背包的人物框 (26, 8)~(75, 78)，创造模式背包的 (73, 6)~(105, 49)。 */
     private static final int BUTTON_X = 28, BUTTON_Y = 66, CREATIVE_BUTTON_X = 75, CREATIVE_BUTTON_Y = 37, BUTTON_SIZE = 10;
 
     private static final Identifier SETTINGS = lib("attribute_panel/settings");
@@ -68,9 +68,9 @@ public final class AttributePanel extends AbstractWidget {
     private static final Component TITLE = Component.translatable("gui.ibx_lib.attribute_panel.title");
     private static final Component SETTINGS_TOOLTIP = Component.translatable("gui.ibx_lib.attribute_panel.settings");
 
-    /** 这次按下鼠标点在面板 / 卷轴上：松开那一下不交给背包界面。 */
+    /** 这次按下鼠标点在面板 / 按钮上：松开那一下不交给背包界面。 */
     private static boolean pressConsumed;
-    /** 下一刻要重排的背包界面：点卷轴时收起了配方书，背包的位置要重算（不能在点击的过程里直接重建控件）。 */
+    /** 下一刻要重排的背包界面：点按钮时收起了配方书，背包的位置要重算（不能在点击的过程里直接重建控件）。 */
     private static @Nullable Screen relayout;
     /** 滚到第几行，关了背包再开还在原处。 */
     private static int scroll;
@@ -103,7 +103,7 @@ public final class AttributePanel extends AbstractWidget {
         if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen || CuriosScreens.isCuriosScreen(screen)) {
             AbstractContainerScreen<?> container = (AbstractContainerScreen<?>) screen;
             event.addListener(new OpenButton(container));
-            // 饰品栏界面里饰品槽占着面板的位置，只放卷轴（点了切回原版背包再显示面板）
+            // 饰品栏界面里饰品槽占着面板的位置，只放按钮（点了切回原版背包再显示面板）
             if (!CuriosScreens.isCuriosScreen(screen)) {
                 event.addListener(new AttributePanel(container));
             }
@@ -120,7 +120,7 @@ public final class AttributePanel extends AbstractWidget {
         return null;
     }
 
-    /** 创造模式背包换页时卷轴跟着显示 / 隐藏（藏起来的控件不画、点不到，指着也不换鼠标样子）。 */
+    /** 创造模式背包换页时按钮跟着显示 / 隐藏（藏起来的控件不画、点不到，指着也不换鼠标样子）。 */
     private static void onScreenRender(ScreenEvent.Render.Pre event) {
         for (GuiEventListener child : event.getScreen().children()) {
             if (child instanceof OpenButton button) {
@@ -180,7 +180,7 @@ public final class AttributePanel extends AbstractWidget {
         }
     }
 
-    /** 点卷轴：饰品栏界面里是「打开面板」——关掉饰品栏回原版背包；别处是开关面板。 */
+    /** 点按钮：饰品栏界面里是「打开面板」——关掉饰品栏回原版背包；别处是开关面板。 */
     private static void press(AbstractContainerScreen<?> screen) {
         if (CuriosScreens.isCuriosScreen(screen)) {
             setOpen(true);
@@ -364,7 +364,7 @@ public final class AttributePanel extends AbstractWidget {
         return Identifier.fromNamespaceAndPath(IbxLib.MODID, path);
     }
 
-    /** 人物框左下角的卷轴按钮：开关面板；跟着背包挪。 */
+    /** 人物框左下角的开关按钮：开关面板；跟着背包挪。 */
     private static final class OpenButton extends ImageButton {
         private static final Component LABEL = Component.translatable("gui.ibx_lib.attribute_panel.button");
         private final AbstractContainerScreen<?> screen;
@@ -398,7 +398,7 @@ public final class AttributePanel extends AbstractWidget {
             return false;
         }
 
-        /** 点了不拿焦点：ImageButton 有焦点时一直画高亮的那张，鼠标移开了卷轴还亮着。 */
+        /** 点了不拿焦点：ImageButton 有焦点时一直画高亮的那张，鼠标移开了按钮还亮着。 */
         @Override
         public boolean shouldTakeFocusAfterInteraction() {
             return false;
