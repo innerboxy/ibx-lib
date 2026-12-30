@@ -72,7 +72,6 @@ Each player's own display and control settings, at `config/ibx_lib-client.toml`,
 | `replaceFireOverlay` | boolean | `true` | When burning in first person: `true` shows a fire border at the screen corners (nothing in the middle); `false` shows vanilla's two large sheets of fire (see [Visual effects 4](EFFECT_en.md#4-colored-fire)). |
 | `preferSkinCape` | boolean | `false` | What shows on the back while wearing 3D armor with its own cape or wings when the skin has a cape too: `false` shows the armor's, `true` shows the skin cape. Changed in game under Options → Skin Customization; it is the player's own look and is sent to the server, so other players see them the same way (see [Equipment 7](EQUIPMENT_en.md#back-pieces)). |
 | `screenShake` | double (0.0–1.0) | `1.0` | Screen shake strength (how much the camera shakes on slams and explosions); `0` turns it off (see [Visual effects 5](EFFECT_en.md#5-screen-shake)). |
-| `spellWheelScale` | double (1.0–4.0) | `2.3` | Spell wheel size, where 1 is "just fits 16×16 icons". It shrinks automatically if the screen is too small, but never below 1. |
 
 ### Casting controls (also in Options → Controls → Spell Controls)
 

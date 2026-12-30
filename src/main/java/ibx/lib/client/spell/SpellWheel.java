@@ -3,34 +3,25 @@ package ibx.lib.client.spell;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.Window;
 import ibx.lib.IbxLib;
-import ibx.lib.api.ManaApi;
-import ibx.lib.client.UiPalette;
 import ibx.lib.config.ClientConfig;
 import ibx.lib.network.SelectSpellPayload;
 import ibx.lib.registry.AttachmentRegistry;
 import ibx.lib.registry.SoundRegistry;
 import ibx.lib.spell.CastResult;
-import ibx.lib.spell.CastType;
 import ibx.lib.spell.PlayerSpells;
 import ibx.lib.spell.SelectedSpell;
 import ibx.lib.spell.Spell;
-import ibx.lib.spell.SpellCasting;
-import ibx.lib.spell.SpellCooldowns;
 import ibx.lib.spell.SpellEntry;
-import ibx.lib.summon.SummonSpell;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
@@ -39,26 +30,23 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
-import org.joml.Matrix3x2f;
-import org.joml.Vector2i;
+import org.jspecify.annotations.Nullable;
 import org.lwjgl.glfw.GLFW;
 
-import java.text.DecimalFormat;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 法术轮盘：<b>按住</b>轮盘键（默认 R，可改）弹出，格子就是 {@link PlayerSpells#getSpells} 的结果；
- * <b>鼠标左键点</b>一格选中（发 {@link SelectSpellPayload}），松开轮盘键关上。只选不放，放法术是右键施法物品。
- * 选项 → 控制 → 法术操作设置 里设成「可以不点击」（默认）时，松开轮盘键也会选中鼠标指着的那格，左键点选照常有效。
- * 圆心附近一小块不算指着任何格子（框停在当前选中上），指着那里松开、点击都不改。
+ * 法术轮盘：<b>按住</b>轮盘键（默认 R，可改）弹出，法术就是 {@link PlayerSpells#getSpells} 的结果；
+ * <b>鼠标左键点</b>一个选中（发 {@link SelectSpellPayload}），松开轮盘键关上。只选不放，放法术是右键施法物品。
+ * 选项 → 控制 → 法术操作设置 里设成「可以不点击」（默认）时，松开轮盘键也会选中鼠标指着的那个，左键点选照常有效。
+ * 圆心附近一小块不算指着任何法术（框停在当前选中上），指着那里松开、点击都不改。
  *
  * <ul>
  *   <li>不开界面：放出鼠标指针、视角停住，WASD 照常走。打开期间鼠标按键和滚轮都被吃掉，不会误攻击、误切快捷栏；
  *       轮盘键自己绑在鼠标键上时放行。</li>
- *   <li>样子见 {@link WheelShape}：几个法术就把圆分成几个扇形，格数太少时按最少格数画，多出的格子空着、点不了。
- *       指着的那一格画选中框；没指着任何格子时框在当前选中的法术上。配色见 {@link ibx.lib.client.UiPalette}。</li>
- *   <li>轮盘上方写名字，右边是木色样式的说明框（描述、{@link Spell#getTooltip}、耗蓝 / 冷却 / 读条）。</li>
+ *   <li>样子是一本翻开的法典，见 {@link WheelBook}；打开时鼠标放到法阵的圆心，往哪边推就选哪边。
+ *       指着的法术画选中框；没指着任何法术时框在当前选中的上面。</li>
+ *   <li>右页的说明太长时用滚轮翻页，换看别的法术回到第一页。</li>
  * </ul>
  */
 public final class SpellWheel {
@@ -70,17 +58,14 @@ public final class SpellWheel {
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
     private static final Identifier LAYER = Identifier.fromNamespaceAndPath(IbxLib.MODID, "spell_wheel");
-    private static final String TOOLTIP = "gui." + IbxLib.MODID + ".spell_tooltip.";
-    private static final DecimalFormat SECONDS = new DecimalFormat("0.#");
-    private static final int NAME_GAP = 12;          // 名字底到轮盘顶
-    private static final int TOOLTIP_GAP = 10;       // 说明框到轮盘边
-    private static final int DESCRIPTION_WIDTH = 160;
-    /** 中心这一块不算指着任何格子（大小按半径比例，这里是下限）：打开时鼠标在正中，不动就松开轮盘键不会误选。 */
-    private static final int DEAD_ZONE_MIN = 8;
 
     private static boolean open;
     private static List<SpellEntry> spells = List.of();
-    /** 上一帧鼠标指着的格子，-1 为没指着。点击、松开轮盘键选中时用它。 */
+    /** 右页的说明翻到第几页（从 0 数）、一共几页，和它说的是哪个法术。 */
+    private static int textPage;
+    private static int textPages = 1;
+    private static @Nullable Spell described;
+    /** 上一帧鼠标指着第几个法术，-1 为没指着。点击、松开轮盘键选中时用它。 */
     private static int hovered = -1;
 
     public static void onRegisterKeyMappings(RegisterKeyMappingsEvent event) {
@@ -124,7 +109,7 @@ public final class SpellWheel {
         }
         // 切出窗口再切回来时原版会把鼠标抓回去
         if (mc.mouseHandler.isMouseGrabbed()) {
-            mc.mouseHandler.releaseMouse();
+            freeMouse(mc);
         }
     }
 
@@ -136,8 +121,18 @@ public final class SpellWheel {
         }
         open = true;
         hovered = -1;
+        described = null;
+        freeMouse(mc);
+    }
+
+    /** 放出鼠标指针，放到法阵的圆心上（原版放在屏幕正中，书往上让开 HUD 后两处不重合）。 */
+    private static void freeMouse(Minecraft mc) {
         mc.mouseHandler.releaseMouse();
-        play(mc, SoundRegistry.SPELL_WHEEL_OPEN);
+        Window window = mc.getWindow();
+        WheelBook book = new WheelBook(window.getGuiScaledWidth(), window.getGuiScaledHeight(), spells);
+        InputConstants.grabOrReleaseMouse(window, GLFW.GLFW_CURSOR_NORMAL,
+                book.centerX * window.getScreenWidth() / window.getGuiScaledWidth(),
+                book.centerY * window.getScreenHeight() / window.getGuiScaledHeight());
     }
 
     /** @param grab 把鼠标抓回去（回到正常视角操作）；因为打开了别的界面而关时不抓，交给那个界面。 */
@@ -171,14 +166,21 @@ public final class SpellWheel {
         }
     }
 
+    /** 打开期间吃掉滚轮，拿来翻右页的说明：往下滚是下一页，翻到头就停。 */
     public static void onMouseScroll(InputEvent.MouseScrollingEvent event) {
-        if (open) {
-            event.setCanceled(true);
+        if (!open) {
+            return;
+        }
+        event.setCanceled(true);
+        int next = Mth.clamp(textPage - (int) Math.signum(event.getScrollDeltaY()), 0, textPages - 1);
+        if (next != textPage) {
+            textPage = next;
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1.0F));
         }
     }
 
     /**
-     * 选中鼠标指着的那格。
+     * 选中鼠标指着的那个法术。
      *
      * @param click 左键点的：点了就响选中音效（点已经选着的也响）；松开轮盘键选中的只在真的换了法术时响
      */
@@ -211,91 +213,18 @@ public final class SpellWheel {
         if (!open || player == null || spells.isEmpty()) {
             return;
         }
-        int cx = graphics.guiWidth() / 2;
-        int cy = graphics.guiHeight() / 2;
-        // 按配置放大；屏幕放不下（上方还要留名字）时缩回去，但不小于刚好放得下图标的大小
-        int fit = WheelShape.fitRadius(spells.size());
-        int room = Math.min(cy - NAME_GAP - 4, cx - 4);
-        int radius = Mth.clamp((int) Math.round(fit * ClientConfig.get(ClientConfig.SPELL_WHEEL_SCALE)), fit, Math.max(fit, room));
-        WheelShape shape = WheelShape.of(spells.size(), radius);
-        int ox = cx - shape.half;
-        int oy = cy - shape.half;
-
+        WheelBook book = new WheelBook(graphics.guiWidth(), graphics.guiHeight(), spells);
         Window window = mc.getWindow();
-        double dx = mc.mouseHandler.getScaledXPos(window) - cx;
-        double dy = mc.mouseHandler.getScaledYPos(window) - cy;
-        int deadZone = Math.max(DEAD_ZONE_MIN, radius / 4);
-        int slot = dx * dx + dy * dy < deadZone * deadZone ? -1 : shape.slotAt(dx, dy);
-        hovered = slot < spells.size() ? slot : -1;
+        hovered = book.indexAt(mc.mouseHandler.getScaledXPos(window), mc.mouseHandler.getScaledYPos(window));
         SpellEntry selected = PlayerSpells.resolveSelected(player, spells);
-        int framed = hovered >= 0 ? hovered : spells.indexOf(selected);
-
-        graphics.submitGuiElementRenderState(new WheelRenderState(new Matrix3x2f(graphics.pose()), ox, oy, shape.size,
-                shape.baseRuns, framed >= 0 ? shape.hoverRuns[framed] : null, graphics.peekScissorStack()));
-        for (int i = 0; i < spells.size(); i++) {
-            Spell spell = spells.get(i).value();
-            SpellIcons.draw(graphics, player, spell, ox + shape.iconX[i], oy + shape.iconY[i], ManaApi.canAfford(player, spell.manaCost()));
-        }
-
         SpellEntry shown = hovered >= 0 ? spells.get(hovered) : selected;
-        if (shown == null) {
-            return;
+        Spell spell = shown == null ? null : shown.value();
+        if (spell != described) {
+            described = spell;
+            textPage = 0;
         }
-        Font font = mc.font;
-        Component name = shown.value().getName().copy().withStyle(ChatFormatting.BOLD);
-        graphics.text(font, name, cx - font.width(name) / 2, oy + shape.top - NAME_GAP, UiPalette.TITLE, true);
-
-        List<ClientTooltipComponent> lines = new ArrayList<>();
-        for (Component line : tooltip(player, shown.value())) {
-            lines.add(ClientTooltipComponent.create(line.getVisualOrderText()));
-        }
-        List<FormattedCharSequence> description = font.split(shown.value().getDescription().copy().withColor(UiPalette.MUTED),
-                DESCRIPTION_WIDTH);
-        for (int i = 0; i < description.size(); i++) {
-            lines.add(1 + i, ClientTooltipComponent.create(description.get(i)));
-        }
-        int right = ox + shape.right + 1 + TOOLTIP_GAP;
-        int left = ox + shape.left - TOOLTIP_GAP;
-        graphics.tooltip(font, lines, right, cy, (screenWidth, screenHeight, x, y, width, height) -> {
-            // 右边放不下就放左边；竖直方向居中于轮盘中心
-            int tx = x + width + 4 <= screenWidth ? x : Math.max(4, left - width);
-            return new Vector2i(tx, Mth.clamp(y - height / 2, 4, Math.max(4, screenHeight - height - 4)));
-        }, UiPalette.TOOLTIP_STYLE);
-    }
-
-    /** 说明框：名字、{@link Spell#getTooltip}、耗蓝、冷却、读条，冷却中 / 法力不足时再加一行红字（描述在名字下面另插）。 */
-    private static List<Component> tooltip(Player player, Spell spell) {
-        List<Component> lines = new ArrayList<>();
-        lines.add(spell.getName().copy().withColor(UiPalette.TITLE).withStyle(ChatFormatting.BOLD));
-        lines.addAll(spell.getTooltip(player));
-        SummonSpell summon = spell instanceof SummonSpell s ? s : null;
-        if (summon != null) {
-            lines.add(Component.translatable(TOOLTIP + "summon", summon.summonCount(), summon.summonCost()).withColor(UiPalette.BODY));
-        }
-        float cost = ManaApi.getActualCost(player, spell.manaCost());
-        if (cost > 0.0F) {
-            lines.add(Component.translatable(TOOLTIP + (spell.castType() == CastType.CHANNEL ? "mana_cost_per" : "mana_cost"),
-                    SECONDS.format(cost)).withColor(UiPalette.MANA));
-        }
-        int cooldown = SpellCasting.getCooldownTicks(player, spell);
-        if (cooldown > 0) {
-            lines.add(Component.translatable(TOOLTIP + "cooldown", SECONDS.format(cooldown / 20.0)).withColor(UiPalette.MUTED));
-        }
-        lines.add((switch (spell.castType()) {
-            case INSTANT -> Component.translatable(TOOLTIP + "instant");
-            case CAST -> Component.translatable(TOOLTIP + "cast", SECONDS.format(SpellCasting.getCastTicks(player, spell) / 20.0));
-            case CHARGE -> Component.translatable(TOOLTIP + "charge", SECONDS.format(SpellCasting.getCastTicks(player, spell) / 20.0));
-            case CHANNEL -> Component.translatable(TOOLTIP + "channel", SECONDS.format(spell.tickInterval() / 20.0));
-        }).withColor(UiPalette.BODY));
-        int remaining = SpellCooldowns.getRemaining(player, spell);
-        if (summon != null && !summon.fits(player)) {
-            lines.add(summon.overCapacityMessage(player).copy().withColor(UiPalette.NEGATIVE));
-        } else if (remaining > 0) {
-            lines.add(Component.translatable(CastResult.ON_COOLDOWN.messageKey(), SECONDS.format(remaining / 20.0)).withColor(UiPalette.NEGATIVE));
-        } else if (!ManaApi.canAfford(player, spell.manaCost())) {
-            lines.add(Component.translatable(CastResult.NOT_ENOUGH_MANA.messageKey()).withColor(UiPalette.NEGATIVE));
-        }
-        return lines;
+        textPages = book.draw(graphics, mc.font, player, hovered >= 0 ? hovered : spells.indexOf(selected), spell, textPage);
+        textPage = Math.min(textPage, textPages - 1);
     }
 
     private static void play(Minecraft mc, Holder<SoundEvent> sound) {

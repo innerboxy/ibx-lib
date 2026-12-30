@@ -398,7 +398,7 @@ There is also a constructor with a targeting declaration, `(properties, targetin
 What `SummonSpell` does for you:
 
 - **Slot check**: its `canCast` checks whether `summonCost` exceeds the caster's total budget; if so the spell can't be cast, with no mana spent and no cooldown, and the player sees "Not enough summon slots" on the action bar. `canCast` runs when the cast starts and again before it takes effect, so if the limit drops too low mid-cast, the cast is cancelled. When you override `canCast` to add conditions, call `super.canCast(ctx)` first, or slots are no longer checked.
-- **Extra tooltip lines**: the spell wheel's tooltip gains a line "Summons N, M slot(s) each"; when `summonCost` exceeds the total budget, a "Not enough summon slots" line.
+- **Extra lines in the spell wheel**: the right page gains a line "Summons N, M slot(s) each"; when `summonCost` exceeds the total budget, the left page shows a "Not enough summon slots" line.
 
 **The summoning itself is yours to write** in `onCast`: loop `summonCount()` times, and for each one `create`, position, `setStat`, then call `SummonApi.summon(caster, mob, this)` (see [2](#2-quick-start)). `summon` records the cost from this spell's `summonCost()`, and the summon is permanent; for a timed one call the five-argument `summon` and pass `durationTicks` yourself. `CastContext` has no summon-specific methods.
 

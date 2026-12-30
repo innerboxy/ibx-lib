@@ -52,13 +52,12 @@ import java.util.Locale;
 public final class IbxHud {
     private IbxHud() {}
 
-    static final int BAR_W = 89;     // 条：描边 + 钢框 + 黑缝 + 槽 + 黑缝 + 钢框 + 描边
-    static final int BAR_H = 15;
-    private static final int TRACK_X = 4;
-    private static final int TRACK_Y = 4;
-    private static final int TRACK_W = 81;
+    static final int BAR_W = 89;     // 吟唱条、蓝条：生命条同款的木框，不带底板；2 倍精度贴图画成一半大小
+    static final int BAR_H = 13;
+    private static final int TRACK_X = 3;
+    private static final int TRACK_Y = 3;
+    private static final int TRACK_W = 83;
     private static final int TRACK_H = 7;
-    private static final int GEM_RISE = 3;          // 蓝条的宝石高出条顶的像素
     // 生命条、饥饿条：2 倍精度贴图画成一半大小；生命条底板在左，饥饿条镜像、底板在右
     private static final int PLATE_W = 90;
     private static final int PLATE_H = 13;
@@ -291,17 +290,23 @@ public final class IbxHud {
      */
     private static void plateSegment(GuiGraphicsExtractor graphics, Identifier fill, int x, int y, int trackX, int trackW,
                                      int start, int width) {
+        segment(graphics, fill, PLATE_W, PLATE_H, x, y, trackX, trackW, start, width, WHITE);
+    }
+
+    /** 同 {@link #plateSegment}，条的大小（{@code barW × barH}，GUI 像素）和染色另给。 */
+    private static void segment(GuiGraphicsExtractor graphics, Identifier fill, int barW, int barH, int x, int y, int trackX, int trackW,
+                                int start, int width, int color) {
         if (width <= 0) {
             return;
         }
         int left = x + trackX + start;
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, PLATE_W, PLATE_H, trackX, 0, left, y, 1, PLATE_H, WHITE);
+        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, barW, barH, trackX, 0, left, y, 1, barH, color);
         if (width > 2) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, PLATE_W, PLATE_H, trackX + 1, 0, left + 1, y, width - 2, PLATE_H, WHITE);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, barW, barH, trackX + 1, 0, left + 1, y, width - 2, barH, color);
         }
         if (width > 1) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, PLATE_W, PLATE_H, trackX + trackW - 1, 0,
-                    left + width - 1, y, 1, PLATE_H, WHITE);
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, barW, barH, trackX + trackW - 1, 0,
+                    left + width - 1, y, 1, barH, color);
         }
     }
 
@@ -440,7 +445,7 @@ public final class IbxHud {
 
     /**
      * 按原版的堆叠规则摆在生命条 / 饥饿条（坐骑条）上方：原版每行 9 高、顶在 {@code H - leftHeight}，画完加 10。
-     * 条的底边和一行 9 高的底边齐平，画完让出条高 + 1（蓝条再加宝石高出的那段）。
+     * 条的底边和一行 9 高的底边齐平，画完让出条高 + 1。
      */
     private static void renderBars(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
         Minecraft mc = Minecraft.getInstance();
@@ -458,7 +463,7 @@ public final class IbxHud {
         }
         int manaY = bottom - mc.gui.rightHeight - (BAR_H - 9);
         if (renderManaBar(graphics, font, player, cx + 2, manaY, partial)) {
-            mc.gui.rightHeight += BAR_H + 1 + GEM_RISE;
+            mc.gui.rightHeight += BAR_H + 1;
         }
     }
 
@@ -481,7 +486,6 @@ public final class IbxHud {
             return false;
         }
         drawBar(graphics, font, x, y, HudSprites.BAR_MANA, mana / max, format(Mth.floor(mana)) + "/" + format(max), alpha);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HudSprites.BAR_GEM, x + BAR_W / 2 - 3, y - GEM_RISE, 7, 7, ARGB.white(alpha));
         return true;
     }
 
@@ -543,15 +547,12 @@ public final class IbxHud {
         return String.format(Locale.ROOT, "%.1fs", seconds);
     }
 
-    /** 底（钢框 + 槽）→ 按进度截宽度的填充（只有槽里有像素）→ 描边字。 */
+    /** 底（木框 + 槽）→ 按进度截宽度的填充 → 描边字。 */
     private static void drawBar(GuiGraphicsExtractor graphics, Font font, int x, int y, Identifier fill, float progress,
                                 @Nullable String label, float alpha) {
         int color = ARGB.white(alpha);
         graphics.blitSprite(RenderPipelines.GUI_TEXTURED, HudSprites.BAR_BACKGROUND, x, y, BAR_W, BAR_H, color);
-        int width = TRACK_X + Math.round(TRACK_W * Mth.clamp(progress, 0.0F, 1.0F));
-        if (width > TRACK_X) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, fill, BAR_W, BAR_H, 0, 0, x, y, width, BAR_H, color);
-        }
+        segment(graphics, fill, BAR_W, BAR_H, x, y, TRACK_X, TRACK_W, 0, Math.round(TRACK_W * Mth.clamp(progress, 0.0F, 1.0F)), color);
         if (label != null && alpha > 0.1F) {
             centeredOutlined(graphics, font, label, x + BAR_W / 2.0F, y + TRACK_Y, ARGB.color(Math.round(alpha * 255), 0xFFFFFF), TRACK_W - 2);
         }

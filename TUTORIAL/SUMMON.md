@@ -398,7 +398,7 @@ SummonGoals.addTargetGoals(this, this.targetSelector, 1);
 `SummonSpell` 替你做的:
 
 - **查名额**:它的 `canCast` 看 `summonCost` 有没有超过施法者的总名额,超了就放不出来,不扣蓝、不进冷却,玩家在 action bar 看到「召唤物上限不够」。`canCast` 在开始施法和生效前各调一次,所以读条中上限降到不够,这次施法也会取消。重写 `canCast` 加别的条件时先调 `super.canCast(ctx)`,否则名额就不查了。
-- **说明框多几行**:法术轮盘的说明里多一行「召唤 N 只,每只占 M 个名额」;`summonCost` 超过总名额时多一行「召唤物上限不够」的提示。
+- **法术轮盘多几行**:右页多一行「召唤 N 只,每只占 M 个名额」;`summonCost` 超过总名额时左页多一行「召唤物上限不够」的提示。
 
 **召唤本身要自己写**在 `onCast` 里:循环 `summonCount()` 次,每只 `create`、摆位置、`setStat`,再调 `SummonApi.summon(caster, mob, this)`(见 [2](#2-快速上手))。`summon` 按这个法术的 `summonCost()` 记名额,召出来的常驻;要限时就调五个参数的 `summon`,自己给 `durationTicks`。`CastContext` 没有召唤专用的方法。
 

@@ -45,11 +45,6 @@ public final class ClientConfig {
                     "这是你自己的样子：会告诉服务端，别的玩家看你也是这样。背上有鞘翅时两样都不画。")
             .define("preferSkinCape", false);
 
-    public static final ModConfigSpec.DoubleValue SPELL_WHEEL_SCALE = BUILDER
-            .comment("法术轮盘的大小倍数，以\"刚好放得下 16×16 图标\"为 1。",
-                    "屏幕放不下时自动缩小，但不会小于 1。")
-            .defineInRange("spellWheelScale", 2.3D, 1.0D, 4.0D);
-
     public static final ModConfigSpec.BooleanValue TOGGLE_CAST_SPELL = BUILDER
             .comment("吟唱法术的右键操作，游戏里在 选项 → 控制 → 法术操作设置 里改。",
                     "true  = 切换：按一下右键开始，读完自动放出，读条中再按一下取消；",
@@ -64,8 +59,8 @@ public final class ClientConfig {
 
     public static final ModConfigSpec.BooleanValue WHEEL_SELECT_ON_RELEASE = BUILDER
             .comment("法术轮盘怎么选法术，游戏里在 选项 → 控制 → 法术操作设置 里改。",
-                    "true  = 可以不点击：松开轮盘键时选中鼠标指着的那格（指着中间空白不改），轮盘打开时左键点选也照常有效；",
-                    "false = 必须点击：只有左键点一格才选中，松开轮盘键只是关上。")
+                    "true  = 可以不点击：松开轮盘键时选中鼠标指着的那个法术（指着中间不改），轮盘打开时左键点选也照常有效；",
+                    "false = 必须点击：只有左键点一个才选中，松开轮盘键只是关上。")
             .define("spellWheelSelectOnRelease", true);
 
     public static final ModConfigSpec.BooleanValue TARGET_UNIT_LOCK_AT_START = BUILDER

@@ -9,7 +9,7 @@ import net.minecraft.resources.Identifier;
 final class HudSprites {
     private HudSprites() {}
 
-    // 条：底、光边、流光、蓝条宝石
+    // 吟唱条、蓝条：底、填充、蓄满的光边、流光
     static final Identifier BAR_BACKGROUND = id("bar/background");
     static final Identifier BAR_MANA = id("bar/mana");
     static final Identifier BAR_CAST = id("bar/cast");
@@ -18,7 +18,6 @@ final class HudSprites {
     static final Identifier BAR_CHARGE_FULL = id("bar/charge_full");
     static final Identifier BAR_CHARGE_GLOW = id("bar/charge_glow");
     static final Identifier BAR_SHIMMER = id("bar/shimmer");
-    static final Identifier BAR_GEM = id("bar/gem");
     static final Identifier BAR_RESULT_COMPLETE = id("bar/result_complete");
     static final Identifier BAR_RESULT_INTERRUPTED = id("bar/result_interrupted");
     static final Identifier BAR_RESULT_CANCELLED = id("bar/result_cancelled");

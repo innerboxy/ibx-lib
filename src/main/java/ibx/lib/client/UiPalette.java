@@ -2,6 +2,7 @@ package ibx.lib.client;
 
 import ibx.lib.IbxLib;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 
 /**
  * 本模组界面的统一配色：胡桃木底、奶油色字、烛光琥珀强调。界面代码只引用这里的语义名，
@@ -64,22 +65,51 @@ public final class UiPalette {
      */
     public static final Identifier TOOLTIP_STYLE = Identifier.fromNamespaceAndPath(IbxLib.MODID, "wood");
 
-    // ---------------------------------------------------------------- 法术轮盘（按 GUI 像素画的框，见 WheelShape）
+    // ---------------------------------------------------------------- 选中格、指着的按钮
 
-    /** 最外圈描边。 */
-    public static final int WHEEL_OUTLINE = 0xFF120B07;
-    /** 框：朝上 / 左的亮边、朝下 / 右的暗边。 */
+    /** 木框朝上 / 左的亮边。 */
     public static final int WHEEL_RIM_LIGHT = 0xFF9A6B42;
-    public static final int WHEEL_RIM_DARK = 0xFF4A3222;
-    /** 内沿：朝上 / 左的暗、朝下 / 右的亮（和框反过来，做出凹进去的感觉）。 */
-    public static final int WHEEL_BEVEL_DARK = 0xFF4A3222;
-    public static final int WHEEL_BEVEL_LIGHT = 0xFF6E4B30;
-    /** 格子底（半透明）。 */
-    public static final int WHEEL_FILL = 0xC82B1D14;
-    /** 指着 / 选中那一格的三圈：浅、中、深。 */
+    /** 选中框：浅、深。 */
     public static final int WHEEL_SELECT_LIGHT = 0xFFFFE0A0;
-    public static final int WHEEL_SELECT_MID = 0xFFFFB347;
     public static final int WHEEL_SELECT_DARK = 0xFFB86E1E;
+
+    // ---------------------------------------------------------------- 法典（法术轮盘）：写在羊皮纸上的字，不带阴影
+
+    public static final int BOOK_TITLE = 0xFF8A2A14;
+    public static final int BOOK_TEXT = 0xFF4A2A14;
+    /** 次要字：数值前面的标签。 */
+    public static final int BOOK_MUTED = 0xFF80603A;
+    /** 数值行。 */
+    public static final int BOOK_VALUE = 0xFFA8400E;
+    public static final int BOOK_MANA = 0xFF1F55D0;
+    public static final int BOOK_POSITIVE = 0xFF3E7A22;
+    public static final int BOOK_NEGATIVE = 0xFFB8281C;
+
+    /** 配深色底的文字颜色换成写在羊皮纸上的：本类的语义色换成对应的 {@code BOOK_*}，别的颜色太亮就压暗。 */
+    public static int onPaper(int color) {
+        return switch (color | 0xFF000000) {
+            case TITLE, ACCENT, KEY -> BOOK_TITLE;
+            case BODY -> BOOK_TEXT;
+            case MUTED, DISABLED -> BOOK_MUTED;
+            case VALUE -> BOOK_VALUE;
+            case MANA, MANA_BAR -> BOOK_MANA;
+            case HEAL, POSITIVE -> BOOK_POSITIVE;
+            case HEALTH, NEGATIVE -> BOOK_NEGATIVE;
+            default -> darken(color);
+        };
+    }
+
+    private static int darken(int color) {
+        int red = ARGB.red(color);
+        int green = ARGB.green(color);
+        int blue = ARGB.blue(color);
+        float brightness = 0.3F * red + 0.59F * green + 0.11F * blue;
+        float factor = Math.min(1.0F, PAPER_BRIGHTNESS / Math.max(1.0F, brightness));
+        return ARGB.color((int) (red * factor), (int) (green * factor), (int) (blue * factor));
+    }
+
+    /** 纸上的字最亮到多少（0~255）还看得清。 */
+    private static final float PAPER_BRIGHTNESS = 90.0F;
 
     // ---------------------------------------------------------------- 背包旁的属性面板、属性面板设置界面（自己画的木框）
     /** 凹进去的列表底（比面板底深一档）。 */

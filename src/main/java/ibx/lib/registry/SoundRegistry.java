@@ -18,8 +18,7 @@ public final class SoundRegistry {
     public static final DeferredRegister<SoundEvent> SOUND_EVENTS =
             DeferredRegister.create(Registries.SOUND_EVENT, IbxLib.MODID);
 
-    /** 法术轮盘打开、点选了一个法术、关上（只在本机播放）。 */
-    public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_WHEEL_OPEN = register("spell_wheel.open");
+    /** 法术轮盘点选了一个法术、关上（只在本机播放）；打开没有声音。 */
     public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_WHEEL_SELECT = register("spell_wheel.select");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPELL_WHEEL_CLOSE = register("spell_wheel.close");
 

@@ -1,13 +1,4 @@
 {
-  "spell_wheel.open": {
-    "subtitle": "subtitles.ibx_lib.spell_wheel.open",
-    "sounds": [
-      {
-        "name": "minecraft:item.book.page_turn",
-        "type": "event"
-      }
-    ]
-  },
   "spell_wheel.select": {
     "subtitle": "subtitles.ibx_lib.spell_wheel.select",
     "sounds": [
