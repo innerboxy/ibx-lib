@@ -25,6 +25,7 @@
     "TridentItemMixin"
   ],
   "client": [
+    "AbstractContainerScreenAccessor",
     "AbstractRecipeBookScreenAccessor",
     "AtlasGlyphProviderMixin",
     "ControlsScreenMixin",
